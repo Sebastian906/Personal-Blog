@@ -21,14 +21,19 @@ import python from 'highlight.js/lib/languages/python';
 import css from 'highlight.js/lib/languages/css';
 import html from 'highlight.js/lib/languages/xml';
 import java from 'highlight.js/lib/languages/java';
+import typescript from 'highlight.js/lib/languages/typescript';
+import bash from 'highlight.js/lib/languages/bash';
+import sql from 'highlight.js/lib/languages/sql';
+import { Mathematics } from '@tiptap/extension-mathematics';
+import 'katex/dist/katex.min.css';
 
 import {
     Bold, Italic, Underline as UnderlineIcon, Strikethrough, Code, Code2,
-    Heading1, Heading2, Heading3, List, ListOrdered, Quote,
+    List, ListOrdered, Quote,
     AlignLeft, AlignCenter, AlignRight, AlignJustify,
     Link as LinkIcon, Image as ImageIcon, Table as TableIcon,
     Undo, Redo, Highlighter, Palette, Minus, Plus, RemoveFormatting,
-    ChevronDown,
+    ChevronDown, Sigma,
 } from 'lucide-react';
 
 const lowlight = createLowlight();
@@ -37,6 +42,9 @@ lowlight.register('python', python);
 lowlight.register('css', css);
 lowlight.register('html', html);
 lowlight.register('java', java);
+lowlight.register('typescript', typescript);
+lowlight.register('bash', bash);
+lowlight.register('sql', sql);
 
 const ToolbarButton = ({ onClick, active, disabled, title, children }) => (
     <button
@@ -113,7 +121,11 @@ export default function Editor({ props }) {
             }),
             Underline,
             TextAlign.configure({ types: ['heading', 'paragraph'] }),
-            Image.configure({ inline: false, allowBase64: true }),
+            Image.configure({
+                inline: false,
+                allowBase64: true,
+                HTMLAttributes: { class: 'rounded-lg max-w-full' },
+            }),
             Link.configure({
                 openOnClick: false,
                 HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' },
@@ -128,11 +140,12 @@ export default function Editor({ props }) {
             TableHeader,
             TableCell,
             CodeBlockLowlight.configure({ lowlight }),
+            Mathematics,
         ],
         content: props?.initialData || '',
         editorProps: {
             attributes: {
-                class: 'prose prose-slate dark:prose-invert max-w-none min-h-[400px] px-6 py-5 focus:outline-none',
+                class: 'blog-content min-h-[400px] px-6 py-5 focus:outline-none',
             },
         },
         onUpdate: ({ editor }) => {
@@ -154,6 +167,23 @@ export default function Editor({ props }) {
         if (url) editor?.chain().focus().setImage({ src: url }).run();
     }, [editor]);
 
+    const insertImageFromFile = useCallback(() => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const src = ev.target?.result;
+                if (src) editor?.chain().focus().setImage({ src }).run();
+            };
+            reader.readAsDataURL(file);
+        };
+        input.click();
+    }, [editor]);
+
     const setLink = useCallback(() => {
         const prev = editor?.getAttributes('link').href ?? '';
         const url = window.prompt('URL del enlace:', prev);
@@ -164,6 +194,12 @@ export default function Editor({ props }) {
 
     const insertTable = useCallback(() => {
         editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+    }, [editor]);
+
+    const insertMath = useCallback(() => {
+        const expression = window.prompt('Expresión LaTeX (ej: E = mc^2 o \\frac{a}{b}):');
+        if (!expression) return;
+        editor?.chain().focus().insertContent(`$${expression}$`).run();
     }, [editor]);
 
     if (!editor) return null;
@@ -177,18 +213,14 @@ export default function Editor({ props }) {
 
     return (
         <div className="border border-slate-300 dark:border-slate-600 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
-
             <div className="flex flex-wrap items-center gap-0.5 px-3 py-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-
                 <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} title="Deshacer">
                     <Undo size={14} />
                 </ToolbarButton>
                 <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} title="Rehacer">
                     <Redo size={14} />
                 </ToolbarButton>
-
                 <Divider />
-
                 <div className="relative group">
                     <button
                         type="button"
@@ -217,9 +249,7 @@ export default function Editor({ props }) {
                         ))}
                     </div>
                 </div>
-
                 <Divider />
-
                 <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive('bold')} title="Negrita">
                     <Bold size={14} />
                 </ToolbarButton>
@@ -235,9 +265,7 @@ export default function Editor({ props }) {
                 <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} active={editor.isActive('code')} title="Código inline">
                     <Code size={14} />
                 </ToolbarButton>
-
                 <Divider />
-
                 <ColorPicker
                     colors={TEXT_COLORS}
                     onSelect={(c) => c ? editor.chain().focus().setColor(c).run() : editor.chain().focus().unsetColor().run()}
@@ -250,9 +278,7 @@ export default function Editor({ props }) {
                     icon={Highlighter}
                     title="Resaltado"
                 />
-
                 <Divider />
-
                 <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('left').run()} active={editor.isActive({ textAlign: 'left' })} title="Alinear izquierda">
                     <AlignLeft size={14} />
                 </ToolbarButton>
@@ -265,9 +291,7 @@ export default function Editor({ props }) {
                 <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('justify').run()} active={editor.isActive({ textAlign: 'justify' })} title="Justificar">
                     <AlignJustify size={14} />
                 </ToolbarButton>
-
                 <Divider />
-
                 <ToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive('bulletList')} title="Lista sin orden">
                     <List size={14} />
                 </ToolbarButton>
@@ -280,14 +304,15 @@ export default function Editor({ props }) {
                 <ToolbarButton onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive('codeBlock')} title="Bloque de código">
                     <Code2 size={14} />
                 </ToolbarButton>
-
                 <Divider />
-
                 <ToolbarButton onClick={setLink} active={editor.isActive('link')} title="Insertar enlace">
                     <LinkIcon size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={insertImage} title="Insertar imagen">
+                <ToolbarButton onClick={insertImage} title="Insertar imagen por URL">
                     <ImageIcon size={14} />
+                </ToolbarButton>
+                <ToolbarButton onClick={insertImageFromFile} title="Subir imagen desde el ordenador">
+                    <span className="text-xs font-bold leading-none">IMG</span>
                 </ToolbarButton>
                 <ToolbarButton onClick={insertTable} title="Insertar tabla">
                     <TableIcon size={14} />
@@ -295,13 +320,13 @@ export default function Editor({ props }) {
                 <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Línea horizontal">
                     <Minus size={14} />
                 </ToolbarButton>
-
+                <ToolbarButton onClick={insertMath} title="Insertar ecuación (LaTeX)">
+                    <Sigma size={14} />
+                </ToolbarButton>
                 <Divider />
-
                 <ToolbarButton onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()} title="Limpiar formato">
                     <RemoveFormatting size={14} />
                 </ToolbarButton>
-
                 {editor.isActive('table') && (
                     <>
                         <Divider />
@@ -323,7 +348,6 @@ export default function Editor({ props }) {
                     </>
                 )}
             </div>
-
             <div className="bg-white dark:bg-slate-900">
                 <style>{`
                     /* Placeholder */
@@ -334,88 +358,32 @@ export default function Editor({ props }) {
                         pointer-events: none;
                         height: 0;
                     }
-                    /* Prose styles */
-                    .tiptap { color: inherit; }
-                    .tiptap h1 { font-size: 2rem; font-weight: 700; margin: 1rem 0 0.5rem; }
-                    .tiptap h2 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; }
-                    .tiptap h3 { font-size: 1.25rem; font-weight: 600; margin: 0.75rem 0 0.4rem; }
-                    .tiptap h4 { font-size: 1.1rem; font-weight: 600; margin: 0.75rem 0 0.4rem; }
-                    .tiptap h5 { font-size: 1rem; font-weight: 600; margin: 0.5rem 0 0.3rem; }
-                    .tiptap h6 { font-size: 0.9rem; font-weight: 600; margin: 0.5rem 0 0.3rem; }
-                    .tiptap p  { margin: 0.5rem 0; line-height: 1.75; }
-                    .tiptap ul { list-style: disc;    padding-left: 1.5rem; margin: 0.5rem 0; }
-                    .tiptap ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
-                    .tiptap li { margin: 0.25rem 0; }
-                    .tiptap blockquote {
-                        border-left: 4px solid #8B5CF6;
-                        margin: 1rem 0;
-                        padding: 0.5rem 1rem;
-                        background: #f5f3ff;
-                        border-radius: 0 0.375rem 0.375rem 0;
-                        font-style: italic;
-                        color: #4c1d95;
-                    }
-                    .dark .tiptap blockquote { background: #1e1b4b; color: #c4b5fd; }
-                    .tiptap code {
-                        background: #f1f5f9;
-                        color: #7c3aed;
-                        padding: 0.1em 0.35em;
-                        border-radius: 0.25rem;
-                        font-size: 0.875em;
-                        font-family: 'Fira Code', monospace;
-                    }
-                    .dark .tiptap code { background: #1e293b; color: #a78bfa; }
-                    .tiptap pre {
-                        background: #0f172a;
-                        color: #e2e8f0;
-                        padding: 1rem 1.25rem;
-                        border-radius: 0.5rem;
-                        overflow-x: auto;
-                        margin: 1rem 0;
-                        font-family: 'Fira Code', monospace;
-                        font-size: 0.875rem;
-                        line-height: 1.6;
-                    }
-                    .tiptap pre code { background: none; color: inherit; padding: 0; }
-                    .tiptap a { color: #7c3aed; text-decoration: underline; }
-                    .tiptap a:hover { color: #5b21b6; }
-                    .tiptap img { max-width: 100%; border-radius: 0.5rem; margin: 0.75rem 0; }
-                    .tiptap hr { border: none; border-top: 2px solid #e2e8f0; margin: 1.5rem 0; }
-                    .dark .tiptap hr { border-top-color: #334155; }
-                    /* Tables */
-                    .tiptap table {
-                        border-collapse: collapse;
-                        width: 100%;
-                        margin: 1rem 0;
-                        overflow: hidden;
-                        border-radius: 0.5rem;
-                        border: 1px solid #e2e8f0;
-                    }
-                    .dark .tiptap table { border-color: #334155; }
-                    .tiptap th {
-                        background: #f8fafc;
-                        font-weight: 700;
-                        padding: 0.6rem 1rem;
-                        border: 1px solid #e2e8f0;
-                        text-align: left;
-                    }
-                    .dark .tiptap th { background: #1e293b; border-color: #334155; }
-                    .tiptap td {
-                        padding: 0.5rem 1rem;
-                        border: 1px solid #e2e8f0;
-                    }
-                    .dark .tiptap td { border-color: #334155; }
+                    /* Celda seleccionada en tabla */
                     .tiptap .selectedCell { background: #ede9fe; }
                     .dark .tiptap .selectedCell { background: #2e1065; }
+                    /* KaTeX dentro del editor */
+                    .tiptap .Tiptap-mathematics-editor {
+                        font-family: 'Fira Code', monospace;
+                        background: #1e293b;
+                        color: #a78bfa;
+                        padding: 2px 6px;
+                        border-radius: 4px;
+                        font-size: 0.85em;
+                    }
+                    .tiptap .Tiptap-mathematics-render {
+                        cursor: pointer;
+                        padding: 0 2px;
+                    }
                 `}</style>
                 <EditorContent editor={editor} />
             </div>
-
-            <div className="flex justify-end px-4 py-1.5 bg-slate-50 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
-                {editor.storage.characterCount
-                    ? `${editor.storage.characterCount.words?.()} palabras · ${editor.storage.characterCount.characters?.()} caracteres`
-                    : `${editor.getText().trim().split(/\s+/).filter(Boolean).length} palabras`
-                }
+            <div className="flex justify-between items-center px-4 py-1.5 bg-slate-50 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
+                <span className="italic">
+                    Tip: para ecuaciones escribe <code className="bg-slate-200 dark:bg-slate-700 px-1 rounded">$expresión$</code> o usa el botón <strong>Σ</strong>
+                </span>
+                <span>
+                    {editor.getText().trim().split(/\s+/).filter(Boolean).length} palabras
+                </span>
             </div>
         </div>
     );

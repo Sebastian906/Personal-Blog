@@ -15,6 +15,7 @@ import { RouteEditBlog, RouteBlogByCategory } from '@/helpers/RouteName'
 import { FiEdit } from 'react-icons/fi'
 import NotFound from '@/components/NotFound'
 import Breadcrumb from '@/components/Breadcrumb'
+import 'katex/dist/katex.min.css'
 
 const SingleBlogDetails = () => {
     const { category, slug } = useParams()
@@ -74,7 +75,7 @@ const SingleBlogDetails = () => {
                             <img src={data.blog.featuredImage} alt={data.blog.title} className='rounded' />
                         </div>
                         <div
-                            className='dark:text-slate-100 prose dark:prose-invert max-w-none'
+                            className='blog-content'
                             dangerouslySetInnerHTML={{ __html: decode(data.blog.blogContent || '') }}
                         />
                         <div className='border-t dark:border-slate-700 mt-5 pt-5'>

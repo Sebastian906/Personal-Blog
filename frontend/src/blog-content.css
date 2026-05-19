@@ -1,0 +1,313 @@
+/* ============================================================
+   blog-content.css
+   Estilos compartidos para el editor TipTap y la vista de lectura.
+   Importar en index.css o directamente en los componentes.
+   ============================================================ */
+
+/* ── Variables de diseño ── */
+:root {
+    --blog-font-body: 'Nunito', sans-serif;
+    --blog-color-text: #1e293b;
+    --blog-color-muted: #64748b;
+    --blog-color-accent: #7c3aed;
+    --blog-color-accent-light: #ede9fe;
+    --blog-color-border: #e2e8f0;
+    --blog-color-code-bg: #f1f5f9;
+    --blog-color-code-text: #7c3aed;
+    --blog-color-pre-bg: #0f172a;
+    --blog-color-blockquote-bg: #f5f3ff;
+    --blog-color-blockquote-text: #4c1d95;
+    --blog-line-height: 1.85;
+    --blog-max-width: 100%;
+}
+
+.dark {
+    --blog-color-text: #e2e8f0;
+    --blog-color-muted: #94a3b8;
+    --blog-color-accent: #a78bfa;
+    --blog-color-accent-light: #2e1065;
+    --blog-color-border: #334155;
+    --blog-color-code-bg: #1e293b;
+    --blog-color-code-text: #a78bfa;
+    --blog-color-pre-bg: #020617;
+    --blog-color-blockquote-bg: #1e1b4b;
+    --blog-color-blockquote-text: #c4b5fd;
+}
+
+/* ── Contenedor base ── */
+.blog-content {
+    color: var(--blog-color-text);
+    font-family: var(--blog-font-body);
+    line-height: var(--blog-line-height);
+    max-width: var(--blog-max-width);
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+/* ── Encabezados ── */
+.blog-content h1,
+.blog-content h2,
+.blog-content h3,
+.blog-content h4,
+.blog-content h5,
+.blog-content h6 {
+    font-weight: 700;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--blog-color-text);
+    letter-spacing: -0.02em;
+}
+
+.blog-content h1 {
+    font-size: 2rem;
+    border-bottom: 2px solid var(--blog-color-border);
+    padding-bottom: 0.4rem;
+}
+
+.blog-content h2 {
+    font-size: 1.6rem;
+    border-bottom: 1px solid var(--blog-color-border);
+    padding-bottom: 0.3rem;
+}
+
+.blog-content h3 {
+    font-size: 1.35rem;
+}
+
+.blog-content h4 {
+    font-size: 1.15rem;
+}
+
+.blog-content h5 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.blog-content h6 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--blog-color-muted);
+}
+
+/* ── Párrafos ── */
+.blog-content p {
+    margin: 0.75rem 0;
+    line-height: var(--blog-line-height);
+}
+
+/* ── Énfasis ── */
+.blog-content strong {
+    font-weight: 700;
+}
+
+.blog-content em {
+    font-style: italic;
+}
+
+.blog-content s,
+.blog-content del {
+    text-decoration: line-through;
+    color: var(--blog-color-muted);
+}
+
+.blog-content u {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ── Listas ── */
+.blog-content ul,
+.blog-content ol {
+    padding-left: 1.75rem;
+    margin: 0.75rem 0;
+}
+
+.blog-content ul {
+    list-style: disc;
+}
+
+.blog-content ol {
+    list-style: decimal;
+}
+
+.blog-content li {
+    margin: 0.35rem 0;
+}
+
+.blog-content li>ul,
+.blog-content li>ol {
+    margin: 0.25rem 0;
+}
+
+/* ── Citas ── */
+.blog-content blockquote {
+    border-left: 4px solid var(--blog-color-accent);
+    margin: 1.5rem 0;
+    padding: 0.75rem 1.25rem;
+    background: var(--blog-color-blockquote-bg);
+    border-radius: 0 0.5rem 0.5rem 0;
+    font-style: italic;
+    color: var(--blog-color-blockquote-text);
+}
+
+/* ── Código inline ── */
+.blog-content code {
+    background: var(--blog-color-code-bg);
+    color: var(--blog-color-code-text);
+    padding: 0.15em 0.4em;
+    border-radius: 0.25rem;
+    font-size: 0.875em;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-weight: 500;
+}
+
+/* ── Bloques de código ── */
+.blog-content pre {
+    background: var(--blog-color-pre-bg);
+    color: #e2e8f0;
+    padding: 1.25rem 1.5rem;
+    border-radius: 0.75rem;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+.blog-content pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+    border-radius: 0;
+}
+
+/* ── Highlight.js token colors ── */
+.blog-content .hljs-keyword,
+.blog-content .hljs-selector-tag {
+    color: #c084fc;
+}
+
+.blog-content .hljs-string {
+    color: #86efac;
+}
+
+.blog-content .hljs-number {
+    color: #fbbf24;
+}
+
+.blog-content .hljs-comment {
+    color: #64748b;
+    font-style: italic;
+}
+
+.blog-content .hljs-function,
+.blog-content .hljs-title {
+    color: #60a5fa;
+}
+
+.blog-content .hljs-variable,
+.blog-content .hljs-name {
+    color: #f9a8d4;
+}
+
+.blog-content .hljs-type {
+    color: #67e8f9;
+}
+
+.blog-content .hljs-built_in {
+    color: #fb923c;
+}
+
+.blog-content .hljs-attr {
+    color: #a5f3fc;
+}
+
+.blog-content .hljs-literal {
+    color: #fda4af;
+}
+
+/* ── Enlace ── */
+.blog-content a {
+    color: var(--blog-color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.15s;
+}
+
+.blog-content a:hover {
+    opacity: 0.8;
+}
+
+/* ── Imágenes ── */
+.blog-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.625rem;
+    margin: 1.25rem 0;
+    display: block;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Línea horizontal ── */
+.blog-content hr {
+    border: none;
+    border-top: 2px solid var(--blog-color-border);
+    margin: 2rem 0;
+}
+
+/* ── Tablas ── */
+.blog-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1.5rem 0;
+    border-radius: 0.625rem;
+    overflow: hidden;
+    border: 1px solid var(--blog-color-border);
+    font-size: 0.9rem;
+}
+
+.blog-content th {
+    background: var(--blog-color-code-bg);
+    font-weight: 700;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--blog-color-border);
+    text-align: left;
+    color: var(--blog-color-text);
+}
+
+.blog-content td {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--blog-color-border);
+}
+
+.blog-content tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--blog-color-code-bg) 40%, transparent);
+}
+
+/* ── Alineaciones (TipTap TextAlign) ── */
+.blog-content [style*="text-align: center"] {
+    text-align: center;
+}
+
+.blog-content [style*="text-align: right"] {
+    text-align: right;
+}
+
+.blog-content [style*="text-align: justify"] {
+    text-align: justify;
+}
+
+/* ── KaTeX (matemáticas) ── */
+.blog-content .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.5rem 0;
+    margin: 1.25rem 0;
+}
+
+.blog-content .katex {
+    font-size: 1.05em;
+}
