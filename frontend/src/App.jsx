@@ -1,7 +1,7 @@
 import React from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './layout/Layout'
-import { RouteAddBlog, RouteAddCategory, RouteBlog, RouteBlogByCategory, RouteBlogDetails, RouteCategoryDetails, RouteCommentDetails, RouteEditBlog, RouteEditCategory, RouteIndex, RouteProfile, RouteSearch, RouteSignIn, RouteSignUp, RouteUsers } from './helpers/RouteName'
+import { RouteAddBlog, RouteAddCategory, RouteBlog, RouteBlogByCategory, RouteBlogDetails, RouteCategoryDetails, RouteCommentDetails, RouteEditBlog, RouteEditCategory, RouteIndex, RouteProfile, RouteSearch, RouteSignIn, RouteSignUp, RouteUsers, RouteAuthorProfile } from './helpers/RouteName'
 import Index from './pages/Index'
 import SignIn from './pages/Signin'
 import SignUp from './pages/SignUp'
@@ -17,6 +17,7 @@ import BlogByCategory from './pages/blog/BlogByCategory'
 import SearchResult from './pages/SearchResult'
 import Comments from './pages/Comments'
 import User from './pages/User'
+import AuthorProfile from './pages/AuthorProfile'
 import AuthRouteProtection from './components/AuthRouteProtection'
 import OnlyAdminAllowed from './components/OnlyAdminAllowed'
 import NotFound from './components/NotFound'
@@ -31,6 +32,7 @@ const App = () => {
             <Route path={RouteBlogDetails()} element={<SingleBlogDetails />} />
             <Route path={RouteBlogByCategory()} element={<BlogByCategory />} />
             <Route path={RouteSearch()} element={<SearchResult />} />
+            <Route path={RouteAuthorProfile()} element={<AuthorProfile />} />
             <Route element={<AuthRouteProtection />}>
               <Route path={RouteProfile} element={<Profile />} />
               <Route path={RouteAddBlog} element={<AddBlog />} />

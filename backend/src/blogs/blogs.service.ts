@@ -258,4 +258,26 @@ export class BlogsService {
             throw new InternalServerErrorException(message);
         }
     }
+
+    async findByAuthor(authorId: string): Promise<BlogDocument[]> {
+        try {
+            const isValidObjectId = Types.ObjectId.isValid(authorId)
+            const filter = isValidObjectId
+                ? { $or: [{ author: new Types.ObjectId(authorId) }, { author: authorId }] }
+                : { author: authorId }
+
+            const result = await this.blogModel
+                .find(filter)
+                .populate('author', 'name avatar role')
+                .populate('category', 'name slug')
+                .sort({ createdAt: -1 })
+                .lean()
+                .exec();
+
+            return result
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Error interno del servidor';
+            throw new InternalServerErrorException(message);
+        }
+    }
 }

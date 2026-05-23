@@ -11,7 +11,7 @@ import moment from 'moment'
 import LikeCount from '@/components/LikeCount'
 import RelatedBlog from '@/components/RelatedBlog'
 import { useUserStore } from '@/store/useUserStore'
-import { RouteEditBlog, RouteBlogByCategory } from '@/helpers/RouteName'
+import { RouteEditBlog, RouteBlogByCategory, RouteAuthorProfile } from '@/helpers/RouteName'
 import { FiEdit } from 'react-icons/fi'
 import { MdOutlineTimer, MdIosShare } from 'react-icons/md'
 import { FaXTwitter, FaFacebook, FaLinkedin, FaWhatsapp, FaLink } from 'react-icons/fa6'
@@ -162,12 +162,25 @@ const SingleBlogDetails = () => {
                         <h1 className='text-2xl font-bold mb-5 dark:text-slate-100'>{data.blog.title}</h1>
                         <div className='flex justify-between items-center'>
                             <div className='flex items-center gap-5'>
-                                <Avatar>
-                                    <AvatarImage src={data.blog.author?.avatar} alt={data.blog.author?.name} />
-                                    <AvatarFallback>{data.blog.author?.name?.charAt(0)}</AvatarFallback>
-                                </Avatar>
+                                <Link
+                                    to={RouteAuthorProfile(data.blog.author?._id)}
+                                    title={`Ver perfil de ${data.blog.author?.name}`}
+                                    className='shrink-0'
+                                >
+                                    <Avatar className='hover:ring-2 hover:ring-violet-400 transition-all'>
+                                        <AvatarImage src={data.blog.author?.avatar} alt={data.blog.author?.name} />
+                                        <AvatarFallback>{data.blog.author?.name?.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                </Link>
                                 <div>
-                                    <p className='font-bold dark:text-slate-100'>{data.blog.author?.name}</p>
+                                    <Link
+                                        to={RouteAuthorProfile(data.blog.author?._id)}
+                                        className='font-bold dark:text-slate-100
+                                            hover:text-violet-700 dark:hover:text-violet-400
+                                            transition-colors'
+                                    >
+                                        {data.blog.author?.name}
+                                    </Link>
                                     <div className='flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400'>
                                         <span>{moment(data.blog.createdAt).format('DD/MM/YYYY')}</span>
                                         <span aria-hidden>·</span>
