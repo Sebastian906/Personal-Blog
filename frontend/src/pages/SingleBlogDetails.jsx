@@ -13,8 +13,10 @@ import RelatedBlog from '@/components/RelatedBlog'
 import { useUserStore } from '@/store/useUserStore'
 import { RouteEditBlog, RouteBlogByCategory } from '@/helpers/RouteName'
 import { FiEdit } from 'react-icons/fi'
+import { MdOutlineTimer } from 'react-icons/md'
 import NotFound from '@/components/NotFound'
 import Breadcrumb from '@/components/Breadcrumb'
+import { getReadingTime } from '@/helpers/readingTime'
 import 'katex/dist/katex.min.css'
 
 const SingleBlogDetails = () => {
@@ -56,9 +58,14 @@ const SingleBlogDetails = () => {
                                 </Avatar>
                                 <div>
                                     <p className='font-bold dark:text-slate-100'>{data.blog.author?.name}</p>
-                                    <p className='text-xs text-gray-500 dark:text-slate-400'>
-                                        {moment(data.blog.createdAt).format('DD/MM/YYYY')}
-                                    </p>
+                                    <div className='flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400'>
+                                        <span>{moment(data.blog.createdAt).format('DD/MM/YYYY')}</span>
+                                        <span aria-hidden>·</span>
+                                        <span className='flex items-center gap-1'>
+                                            <MdOutlineTimer size={13} />
+                                            {getReadingTime(data.blog.blogContent)}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                             <div className='flex items-center gap-5 dark:text-slate-100'>
