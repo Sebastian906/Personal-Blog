@@ -7,12 +7,15 @@ import { cloudinary } from '../config/cloudinary.config';
 import { encode } from 'entities';
 import { UpdateBlogDto } from './dto/update-blog.dto';
 import { Category, CategoryDocument } from 'src/categories/schemas/category.schema';
+import { BlogLike, BlogLikeDocument } from '../blog-like/schemas/blog-like.schema';
+import { mergeSort } from '../utils/merge-sort.util';
 
 @Injectable()
 export class BlogsService {
     constructor(
         @InjectModel(Blog.name) private blogModel: Model<BlogDocument>,
         @InjectModel(Category.name) private categoryModel: Model<CategoryDocument>,
+        @InjectModel(BlogLike.name) private blogLikeModel: Model<BlogLikeDocument>,
     ) { }
 
     async create(dto: CreateBlogDto, file?: Express.Multer.File): Promise<BlogDocument> {
@@ -59,6 +62,43 @@ export class BlogsService {
                 .sort({ createdAt: -1 })
                 .lean()
                 .exec();
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Error interno del servidor';
+            throw new InternalServerErrorException(message);
+        }
+    }
+
+    async findAllSortedByLikes(): Promise<any[]> {
+        try {
+            const blogs = await this.blogModel
+                .find()
+                .populate('author', 'name avatar role')
+                .populate('category', 'name slug')
+                .lean()
+                .exec();
+
+            // Una sola agregación: cuenta likes agrupados por blogId
+            const likeCounts: { _id: Types.ObjectId; count: number }[] =
+                await this.blogLikeModel.aggregate([
+                    { $group: { _id: '$blogId', count: { $sum: 1 } } },
+                ]);
+
+            // Map para O(1) de lookup
+            const likeMap = new Map<string, number>(
+                likeCounts.map(({ _id, count }) => [_id.toString(), count]),
+            );
+
+            // Enriquecer cada blog con su conteo
+            const blogsWithLikes = blogs.map((blog) => ({
+                ...blog,
+                likeCount: likeMap.get((blog._id as Types.ObjectId).toString()) ?? 0,
+            }));
+
+            // Merge Sort descendente por likeCount
+            return mergeSort(
+                blogsWithLikes,
+                (a, b) => b.likeCount - a.likeCount,
+            );
         } catch (error) {
             const message = error instanceof Error ? error.message : 'Error interno del servidor';
             throw new InternalServerErrorException(message);
@@ -144,7 +184,6 @@ export class BlogsService {
             throw new InternalServerErrorException(message);
         }
     }
-
 
     async findRelated(categorySlug: string, currentSlug: string): Promise<BlogDocument[]> {
         try {

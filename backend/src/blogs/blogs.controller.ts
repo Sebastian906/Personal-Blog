@@ -35,6 +35,13 @@ export class BlogsController {
         return { success: true, blogs };
     }
 
+    @Get('all-by-likes')
+    @HttpCode(HttpStatus.OK)
+    async showAllBlogsByLikes() {
+        const blogs = await this.blogService.findAllSortedByLikes();
+        return { success: true, blogs };
+    }
+
     @Get('search')
     @HttpCode(HttpStatus.OK)
     async searchBlogs(@Query('q') q: string) {
