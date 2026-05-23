@@ -3,9 +3,12 @@ import { Card, CardContent } from './ui/card'
 import { Badge } from './ui/badge'
 import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar'
 import { FaRegCalendarAlt } from 'react-icons/fa'
+import { MdOutlineTimer } from 'react-icons/md'
 import userIcon from '@/assets/images/user.png'
 import { Link } from 'react-router-dom'
+import moment from 'moment'
 import { RouteBlogDetails } from '@/helpers/RouteName'
+import { getReadingTime } from '@/helpers/readingTime'
 
 const BlogCard = ({ props }) => {
 
@@ -53,6 +56,14 @@ const BlogCard = ({ props }) => {
                         <h2 className='text-2xl font-bold line-clamp-2 dark:text-slate-100'>
                             {props.title}
                         </h2>
+                    </div>
+                    <div className='flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400'>
+                        <span>{moment(props.createdAt).format('DD/MM/YYYY')}</span>
+                        <span aria-hidden>·</span>
+                        <span className='flex items-center gap-1'>
+                            <MdOutlineTimer size={13} />
+                            {getReadingTime(props.blogContent)}
+                        </span>
                     </div>
                 </CardContent>
             </Card>
