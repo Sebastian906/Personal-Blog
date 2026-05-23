@@ -42,5 +42,12 @@ export const RouteSearch = (q) => {
         return `/search`
     }
 }
+export const RouteAuthorProfile = (userId) => {
+    if (userId) {
+        return `/author/${userId}`
+    } else {
+        return `/author/:userId`
+    }
+}
 export const RouteCommentDetails = '/comments'
 export const RouteUsers = '/users'

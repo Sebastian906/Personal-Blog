@@ -25,6 +25,29 @@ export class UsersService {
         return this.userModel.findById(userId).exec();
     }
 
+    async findPublicProfile(userId: string): Promise<{
+        _id: string;
+        name: string;
+        email: string;
+        bio?: string;
+        avatar?: string;
+        role: string;
+        createdAt?: Date;
+    } | null> {
+        try {
+            const user = await this.userModel
+                .findById(userId)
+                .select('name email bio avatar role createdAt')
+                .lean()
+                .exec();
+            if (!user) return null;
+            return user as any;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Error interno del servidor';
+            throw new InternalServerErrorException(message);
+        }
+    }
+
     async create(data: {
         name: string;
         email: string;

@@ -49,6 +49,13 @@ export class BlogsController {
         return { success: true, blogs };
     }
 
+    @Get('by-author/:authorId')
+    @HttpCode(HttpStatus.OK)
+    async getBlogsByAuthor(@Param('authorId') authorId: string) {
+        const blogs = await this.blogService.findByAuthor(authorId);
+        return { success: true, blogs };
+    }
+
     @Get('get-blog/:slug')
     @HttpCode(HttpStatus.OK)
     async getBlog(@Param('slug') slug: string) {

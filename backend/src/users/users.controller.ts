@@ -9,11 +9,21 @@ import { ImageFileInterceptor } from '../common/interceptors/file-upload.interce
 import express from 'express';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 
-@UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
+    @Get('public-profile/:userId')
+    @HttpCode(HttpStatus.OK)
+    async getPublicProfile(@Param('userId') userId: string) {
+        const profile = await this.usersService.findPublicProfile(userId);
+        if (!profile) {
+            throw new NotFoundException('Usuario no encontrado.');
+        }
+        return { success: true, profile };
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get('get-user/:userId')
     async getUser(@Param('userId') userId: string) {
         const user = await this.usersService.findById(userId);
@@ -23,6 +33,7 @@ export class UsersController {
         return { success: true, message: 'Datos del usuario obtenidos.', user };
     }
 
+    @UseGuards(JwtAuthGuard)
     @Put('update-user/:userId')
     @UseInterceptors(ImageFileInterceptor())
     async updateUser(
@@ -46,6 +57,7 @@ export class UsersController {
         return { success: true, message: 'Datos actualizados.', user };
     }
 
+    @UseGuards(JwtAuthGuard)
     @Get('get-all-users')
     @HttpCode(HttpStatus.OK)
     async getAllUsers() {
@@ -53,6 +65,7 @@ export class UsersController {
         return { success: true, users };
     }
 
+    @UseGuards(JwtAuthGuard)
     @Delete('delete/:userId')
     @HttpCode(HttpStatus.OK)
     async deleteUser(@Param('userId') userId: string) {
