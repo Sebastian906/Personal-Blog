@@ -9,17 +9,17 @@ import { showToast } from '@/helpers/showToast'
 import { useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { useUserStore } from '@/store/useUserStore'
+import { useTranslation } from 'react-i18next'
 
 const GoogleLogin = () => {
     const navigate = useNavigate()
     const setUser = useUserStore((state) => state.setUser)
+    const { t } = useTranslation()
 
     const googleMutation = useMutation({
         mutationFn: async () => {
             const googleResponse = await signInWithPopup(auth, provider)
             const user = googleResponse.user
-            console.log('Google User:', user)
-            console.log('Photo URL:', user.photoURL)
             const response = await fetch(`${getEnv('VITE_BASE_API_URL')}/auth/google-login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -52,7 +52,7 @@ const GoogleLogin = () => {
             disabled={googleMutation.isPending}
         >
             <FcGoogle />
-            {googleMutation.isPending ? 'Conectando...' : 'Continuar con Google'}
+            {googleMutation.isPending ? t('auth.connecting') : t('auth.continueWithGoogle')}
         </Button>
     )
 }

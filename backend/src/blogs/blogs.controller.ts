@@ -11,6 +11,9 @@ import { plainToClass } from 'class-transformer';
 import { UpdateBlogDto } from './dto/update-blog.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 
+const SUPPORTED_LANGS = ['en'] as const;
+type SupportedLang = typeof SUPPORTED_LANGS[number];
+
 @Controller('blogs')
 export class BlogsController {
     constructor(private readonly blogService: BlogsService) { }
@@ -71,6 +74,38 @@ export class BlogsController {
         return { success: true, blog };
     }
 
+    @Get('translate/:blogId/:lang')
+    @HttpCode(HttpStatus.OK)
+    async translateBlogTitle(
+        @Param('blogId') blogId: string,
+        @Param('lang') lang: string,
+    ) {
+        if (!SUPPORTED_LANGS.includes(lang as SupportedLang)) {
+            throw new BadRequestException(
+                `Idioma no soportado. Idiomas disponibles: ${SUPPORTED_LANGS.join(', ')}`,
+            );
+        }
+
+        const translatedTitle = await this.blogService.translateTitle(blogId, lang);
+        return { success: true, translatedTitle };
+    }
+
+    @Get('translate-content/:blogId/:lang')
+    @HttpCode(HttpStatus.OK)
+    async translateBlogContent(
+        @Param('blogId') blogId: string,
+        @Param('lang') lang: string,
+    ) {
+        if (!SUPPORTED_LANGS.includes(lang as SupportedLang)) {
+            throw new BadRequestException(
+                `Idioma no soportado. Idiomas disponibles: ${SUPPORTED_LANGS.join(', ')}`,
+            );
+        }
+
+        const translatedContent = await this.blogService.translateContent(blogId, lang);
+        return { success: true, translatedContent };
+    }
+
     @Put('update/:blogId')
     @HttpCode(HttpStatus.OK)
     @UseGuards(JwtAuthGuard)
@@ -91,6 +126,23 @@ export class BlogsController {
     async deleteBlog(@Param('blogId') blogId: string) {
         await this.blogService.deleteById(blogId);
         return { success: true, message: 'Blog eliminado correctamente.' };
+    }
+
+    @Get('get-related-blogs/:category/:blog')
+    @HttpCode(HttpStatus.OK)
+    async getRelatedBlogs(
+        @Param('category') category: string,
+        @Param('blog') blog: string,
+    ) {
+        const relatedBlog = await this.blogService.findRelated(category, blog);
+        return { success: true, relatedBlog };
+    }
+
+    @Get('get-blog-by-category/:category')
+    @HttpCode(HttpStatus.OK)
+    async getBlogByCategory(@Param('category') category: string) {
+        const result = await this.blogService.findByCategory(category);
+        return { success: true, ...result };
     }
 
     private async parseAndValidate<T extends object>(
@@ -114,22 +166,5 @@ export class BlogsController {
             throw new BadRequestException(messages);
         }
         return dto;
-    }
-
-    @Get('get-related-blogs/:category/:blog')
-    @HttpCode(HttpStatus.OK)
-    async getRelatedBlogs(
-        @Param('category') category: string,
-        @Param('blog') blog: string,
-    ) {
-        const relatedBlog = await this.blogService.findRelated(category, blog);
-        return { success: true, relatedBlog };
-    }
-
-    @Get('get-blog-by-category/:category')
-    @HttpCode(HttpStatus.OK)
-    async getBlogByCategory(@Param('category') category: string) {
-        const result = await this.blogService.findByCategory(category);
-        return { success: true, ...result };
     }
 }

@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema } from 'mongoose';
 
 export type CategoryDocument = HydratedDocument<Category>;
 
@@ -28,7 +28,10 @@ export class Category {
         trim: true,
         default: null,
     })
-    icon?: string; 
+    icon?: string;
+
+    @Prop({ type: MongooseSchema.Types.Mixed, default: {} })
+    translations?: Record<string, { name?: string }>;
 }
 
 export const CategorySchema = SchemaFactory.createForClass(Category);

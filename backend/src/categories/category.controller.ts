@@ -3,6 +3,7 @@ import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { AdminGuard } from '../common/guards/admin.guard';
+import { TranslateBatchDto } from './dto/translate-batch.dto';
 
 @Controller('category')
 export class CategoryController {
@@ -48,5 +49,22 @@ export class CategoryController {
     async deleteCategory(@Param('categoryId') categoryId: string) {
         await this.categoriesService.deleteById(categoryId);
         return { success: true, message: 'Categoría eliminada exitosamente.' };
+    }
+
+    @Get('translate/:slug/:lang')
+    @HttpCode(HttpStatus.OK)
+    async translateCategoryBySlug(
+        @Param('slug') slug: string,
+        @Param('lang') lang: string,
+    ) {
+        const name = await this.categoriesService.translateBySlug(slug, lang);
+        return { success: true, name };
+    }
+
+    @Post('translate-batch')
+    @HttpCode(HttpStatus.OK)
+    async translateBatch(@Body() dto: TranslateBatchDto) {
+        const translations = await this.categoriesService.translateBatch(dto.slugs || [], dto.lang);
+        return { success: true, translations };
     }
 }

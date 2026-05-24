@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { AdminGuard } from './guards/admin.guard';
+import { TranslationService } from 'src/common/services/translation.service';
 
 @Module({
     imports: [
@@ -15,7 +16,7 @@ import { AdminGuard } from './guards/admin.guard';
             }),
         }),
     ],
-    providers: [JwtAuthGuard, AdminGuard],
-    exports: [JwtAuthGuard, AdminGuard, JwtModule],
+    providers: [JwtAuthGuard, AdminGuard, TranslationService],
+    exports: [JwtAuthGuard, AdminGuard, JwtModule, TranslationService],
 })
 export class CommonModule { }
