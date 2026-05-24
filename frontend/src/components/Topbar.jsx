@@ -16,11 +16,13 @@ import { IoLogOutOutline } from 'react-icons/io5'
 import { useMutation } from '@tanstack/react-query'
 import { showToast } from '@/helpers/showToast'
 import { getEnv } from '@/helpers/getEnv'
-import { IoMdSearch } from "react-icons/io";
-import { AiOutlineMenu } from "react-icons/ai";
+import { IoMdSearch } from "react-icons/io"
+import { AiOutlineMenu } from "react-icons/ai"
 import { useSidebar } from './ui/sidebar'
 import ThemeToggle from './ThemeToggle'
+import LanguageToggle from './LanguageToggle'
 import { useThemeStore } from '@/store/useThemeStore'
+import { useTranslation } from 'react-i18next'
 
 const Topbar = () => {
 
@@ -32,6 +34,7 @@ const Topbar = () => {
     const isDark = useThemeStore((state) => state.isDark)
 
     const removeUser = useUserStore((state) => state.removeUser)
+    const { t } = useTranslation()
 
     const handleLogout = useMutation({
         mutationFn: async () => {
@@ -52,10 +55,6 @@ const Topbar = () => {
             showToast('error', error.message)
         },
     })
-
-    const toggleSearch = () => {
-        setShowSearch(!showSearch)
-    }
 
     return (
         <div className='flex justify-between items-center h-16 fixed w-full z-20 px-5 border-b bg-slate-100 dark:bg-slate-900 dark:border-slate-700'>
@@ -80,63 +79,66 @@ const Topbar = () => {
                     <SearchBox />
                 </div>
             </div>
-            <div className='flex items-center gap-3'>
+            <div className='flex items-center gap-2'>
                 <button
-                    onClick={toggleSearch}
+                    onClick={() => setShowSearch(!showSearch)}
                     type='button'
                     className='md:hidden block dark:text-slate-100'
                 >
                     <IoMdSearch size={25} />
                 </button>
+                <LanguageToggle />
                 <ThemeToggle />
-                {!isLogginIn ?
+                {!isLogginIn ? (
                     <Button asChild className='rounded-full h-10'>
                         <Link to={RouteSignIn}>
                             <MdLogin />
-                            Iniciar Sesión
+                            {t('topbar.login')}
                         </Link>
                     </Button>
-                    : <>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button className="!after:border-transparent bg-slate-100 dark:bg-slate-900 hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer">
-                                    <Avatar variant="muted">
-                                        <AvatarImage src={user.avatar || usericon} />
-                                        <AvatarFallback>CN</AvatarFallback>
-                                    </Avatar>
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-56">
-                                <DropdownMenuGroup>
-                                    <DropdownMenuLabel className="flex flex-col gap-1 py-2">
-                                        <p className="font-semibold truncate">{user.name}</p>
-                                        <p className='text-xs text-gray-600 dark:text-gray-400 truncate'>{user.email}</p>
-                                    </DropdownMenuLabel>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem asChild className='cursor-pointer'>
-                                        <Link to={RouteProfile}>
-                                            <FaRegUser className='mr-2' />
-                                            <span>Perfil</span>
-                                        </Link>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem asChild className='cursor-pointer'>
-                                        <Link to={RouteAddBlog}>
-                                            <FaPlus className='mr-2' />
-                                            <span>Crear Blog</span>
-                                        </Link>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem asChild className='cursor-pointer'>
-                                        <button onClick={() => handleLogout.mutate()} className='w-full text-left flex items-center'>
-                                            <IoLogOutOutline color='red' className='mr-2' />
-                                            <span className='text-red-600'>Cerrar Sesión</span>
-                                        </button>
-                                    </DropdownMenuItem>
-                                </DropdownMenuGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </>
-                }
+                ) : (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button className="!after:border-transparent bg-slate-100 dark:bg-slate-900 hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer">
+                                <Avatar variant="muted">
+                                    <AvatarImage src={user.avatar || usericon} />
+                                    <AvatarFallback>CN</AvatarFallback>
+                                </Avatar>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-56">
+                            <DropdownMenuGroup>
+                                <DropdownMenuLabel className="flex flex-col gap-1 py-2">
+                                    <p className="font-semibold truncate">{user.name}</p>
+                                    <p className='text-xs text-gray-600 dark:text-gray-400 truncate'>{user.email}</p>
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem asChild className='cursor-pointer'>
+                                    <Link to={RouteProfile}>
+                                        <FaRegUser className='mr-2' />
+                                        <span>{t('topbar.profile')}</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild className='cursor-pointer'>
+                                    <Link to={RouteAddBlog}>
+                                        <FaPlus className='mr-2' />
+                                        <span>{t('topbar.createBlog')}</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem asChild className='cursor-pointer'>
+                                    <button
+                                        onClick={() => handleLogout.mutate()}
+                                        className='w-full text-left flex items-center'
+                                    >
+                                        <IoLogOutOutline color='red' className='mr-2' />
+                                        <span className='text-red-600'>{t('topbar.logout')}</span>
+                                    </button>
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
             </div>
         </div>
     )

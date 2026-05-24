@@ -8,13 +8,17 @@ import { getReadingTime } from '@/helpers/readingTime'
 import { MdOutlineTimer } from 'react-icons/md'
 import moment from 'moment'
 import Loading from '@/components/Loading'
+import { useTranslation } from 'react-i18next'
 
 const AuthorBlogList = ({ authorId }) => {
     const [activeCategory, setActiveCategory] = useState('all')
+    const { t } = useTranslation()
 
     const url = `${getEnv('VITE_BASE_API_URL')}/blogs/by-author/${authorId}`
-    const { data, loading, error } = useFetch(url, { method: 'GET', credentials: 'include' }, [authorId])
-
+    const { data, loading, error } = useFetch(url,
+        { method: 'GET', credentials: 'include' },
+        [authorId],
+    )
 
     const blogs = useMemo(() => {
         if (!data) return []
@@ -48,12 +52,12 @@ const AuthorBlogList = ({ authorId }) => {
     if (loading) return <Loading />
     if (error) return (
         <p className='text-sm text-red-500 dark:text-red-400'>
-            Error al cargar los blogs del autor.
+            {t('author.errorBlogs')}
         </p>
     )
     if (!blogs?.length) return (
         <p className='text-sm text-gray-500 dark:text-slate-400'>
-            Este autor aún no ha publicado blogs.
+            {t('author.noBlogs')}
         </p>
     )
 
@@ -61,14 +65,14 @@ const AuthorBlogList = ({ authorId }) => {
         <div>
             <div className='flex flex-wrap gap-2 mb-6'>
                 <CategoryChip
-                    label='Todos'
+                    label={t('common.all')}
                     active={activeCategory === 'all'}
                     onClick={() => setActiveCategory('all')}
                 />
                 {categoryKeys.map(key => (
                     <CategoryChip
                         key={key}
-                        label={grouped[key].meta.name}
+                        label={t(`category.slugs.${grouped[key].meta.slug}`, grouped[key].meta.name)}
                         icon={grouped[key].meta.icon}
                         active={activeCategory === key}
                         onClick={() => setActiveCategory(key)}
@@ -80,13 +84,10 @@ const AuthorBlogList = ({ authorId }) => {
                     <div key={key}>
                         <Link
                             to={RouteBlogByCategory(grouped[key].meta.slug)}
-                            className='flex items-center gap-2 text-lg font-bold mb-4
-                                text-violet-700 dark:text-violet-400
-                                hover:text-violet-900 dark:hover:text-violet-300
-                                border-b dark:border-slate-700 pb-2 transition-colors'
+                            className='flex items-center gap-2 text-lg font-bold mb-4 text-violet-700 dark:text-violet-400 hover:text-violet-900 dark:hover:text-violet-300 border-b dark:border-slate-700 pb-2 transition-colors'
                         >
                             {resolveIcon(grouped[key].meta.icon, { size: 20 })}
-                            {grouped[key].meta.name}
+                            {t(`category.slugs.${grouped[key].meta.slug}`, grouped[key].meta.name)}
                             <span className='text-sm font-normal text-gray-500 dark:text-slate-400 ml-1'>
                                 ({grouped[key].blogs.length})
                             </span>
@@ -107,9 +108,7 @@ const CategoryChip = ({ label, icon, active, onClick }) => (
     <button
         type='button'
         onClick={onClick}
-        className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium
-            border transition-colors
-            ${active
+        className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border transition-colors ${active
                 ? 'bg-violet-600 text-white border-violet-600'
                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-violet-400 dark:hover:border-violet-500'
             }`}
@@ -119,34 +118,34 @@ const CategoryChip = ({ label, icon, active, onClick }) => (
     </button>
 )
 
-const BlogRow = ({ blog }) => (
-    <Link
-        to={RouteBlogDetails(blog.category?.slug, blog.slug)}
-        className='flex items-center gap-4 group rounded-lg p-3
-            hover:bg-slate-200 dark:hover:bg-slate-700/60 transition-colors'
-    >
-        <img
-            src={blog.featuredImage}
-            alt={blog.title}
-            className='w-20 h-14 object-cover rounded-md shrink-0'
-        />
-        <div className='flex-1 min-w-0'>
-            <h4 className='font-semibold text-sm line-clamp-2
-                dark:text-slate-100
-                group-hover:text-violet-700 dark:group-hover:text-violet-400
-                transition-colors'>
-                {blog.title}
-            </h4>
-            <div className='flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400 mt-1'>
-                <span>{moment(blog.createdAt).format('DD/MM/YYYY')}</span>
-                <span aria-hidden>·</span>
-                <span className='flex items-center gap-1'>
-                    <MdOutlineTimer size={12} />
-                    {getReadingTime(blog.blogContent)}
-                </span>
+const BlogRow = ({ blog }) => {
+    const { t } = useTranslation()
+    return (
+        <Link
+            to={RouteBlogDetails(blog.category?.slug, blog.slug)}
+            className='flex items-center gap-4 group rounded-lg p-3
+        hover:bg-slate-200 dark:hover:bg-slate-700/60 transition-colors'
+        >
+            <img
+                src={blog.featuredImage}
+                alt={blog.title}
+                className='w-20 h-14 object-cover rounded-md shrink-0'
+            />
+            <div className='flex-1 min-w-0'>
+                <h4 className='font-semibold text-sm line-clamp-2 dark:text-slate-100 group-hover:text-violet-700 dark:group-hover:text-violet-400 transition-colors'>
+                    {blog.title}
+                </h4>
+                <div className='flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400 mt-1'>
+                    <span>{moment(blog.createdAt).format('DD/MM/YYYY')}</span>
+                    <span aria-hidden>·</span>
+                    <span className='flex items-center gap-1'>
+                        <MdOutlineTimer size={12} />
+                        {getReadingTime(blog.blogContent, t('blog.readingTime'))}
+                    </span>
+                </div>
             </div>
-        </div>
-    </Link>
-)
+        </Link>
+    )
+}
 
 export default AuthorBlogList

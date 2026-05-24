@@ -9,25 +9,20 @@ import { Link } from 'react-router-dom'
 import moment from 'moment'
 import { RouteBlogDetails, RouteAuthorProfile } from '@/helpers/RouteName'
 import { getReadingTime } from '@/helpers/readingTime'
+import { useTranslation } from 'react-i18next'
+import { useBlogTitle } from '@/hooks/useBlogTitle'
 
 const BlogCard = ({ props }) => {
+    const { t } = useTranslation()
+    const title = useBlogTitle(props._id, props.title)
 
-    const formatDate = (date) => {
-        return new Date(date).toLocaleDateString('es-ES', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
+    const formatDate = (date) =>
+        new Date(date).toLocaleDateString('es-ES', {
+            year: 'numeric', month: 'long', day: 'numeric',
         })
-    }
 
-    const getInitials = (name) => {
-        return name
-            ?.split(' ')
-            .map(word => word[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2) || 'U'
-    }
+    const getInitials = (name) =>
+        name?.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'U'
 
     return (
         <Card className='pt-5 hover:shadow-lg transition-shadow bg-slate-100 dark:bg-slate-800 dark:ring-slate-700'>
@@ -37,25 +32,25 @@ const BlogCard = ({ props }) => {
                         to={RouteAuthorProfile(props.author?._id)}
                         onClick={(e) => e.stopPropagation()}
                         className='flex items-center gap-2 group'
-                        title={`Ver perfil de ${props.author?.name}`}
+                        title={`${t('author.publications')} ${props.author?.name}`}
                     >
                         <Avatar>
                             <AvatarImage src={props.author?.avatar || userIcon} alt={props.author?.name} />
                             <AvatarFallback>{getInitials(props.author?.name)}</AvatarFallback>
                         </Avatar>
-                        <span className='font-medium dark:text-slate-100
-                            group-hover:text-violet-700 dark:group-hover:text-violet-400
-                            transition-colors'>
+                        <span className='font-medium dark:text-slate-100 group-hover:text-violet-700 dark:group-hover:text-violet-400 transition-colors'>
                             {props.author?.name}
                         </span>
                     </Link>
-                    {props.author?.role === 'admin' &&
-                        <Badge className='bg-violet-500 text-white hover:bg-violet-600'>Admin</Badge>
-                    }
+                    {props.author?.role === 'admin' && (
+                        <Badge className='bg-violet-500 text-white hover:bg-violet-600'>
+                            {t('users.admin')}
+                        </Badge>
+                    )}
                 </div>
                 <Link to={RouteBlogDetails(props.category.slug, props.slug)}>
                     <div className='my-2'>
-                        <img src={props.featuredImage} className='rounded w-full h-48 object-cover' />
+                        <img src={props.featuredImage} className='rounded w-full h-48 object-cover' alt={title} />
                     </div>
                     <div>
                         <p className='flex items-center gap-2 mb-2 text-sm text-gray-500 dark:text-slate-400'>
@@ -63,15 +58,15 @@ const BlogCard = ({ props }) => {
                             <span>{formatDate(props.createdAt)}</span>
                         </p>
                         <h2 className='text-2xl font-bold line-clamp-2 dark:text-slate-100 cursor-pointer'>
-                            {props.title}
+                            {title}
                         </h2>
                     </div>
-                    <div className='flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400'>
+                    <div className='flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400 mt-1'>
                         <span>{moment(props.createdAt).format('DD/MM/YYYY')}</span>
                         <span aria-hidden>·</span>
                         <span className='flex items-center gap-1'>
                             <MdOutlineTimer size={13} />
-                            {getReadingTime(props.blogContent)}
+                            {getReadingTime(props.blogContent, t('blog.readingTime'))}
                         </span>
                     </div>
                 </Link>

@@ -12,20 +12,21 @@ import { showToast } from '@/helpers/showToast'
 import GoogleLogin from '@/components/GoogleLogin'
 import { useMutation } from '@tanstack/react-query'
 import { useThemeStore } from '@/store/useThemeStore'
-
-const formSchema = z.object({
-    name: z.string().min(3, 'El nombre debe ser de al menos 3 caracteres.'),
-    email: z.string().email(),
-    password: z.string().min(8, 'La contraseña debe ser de al menos 8 caracteres.'),
-    confirmPassword: z.string().min(8, 'La confirmación debe tener al menos 8 caracteres.'),
-}).refine((data) => data.password === data.confirmPassword, {
-    message: 'Las contraseñas no coinciden.',
-    path: ['confirmPassword'],
-})
+import { useTranslation } from 'react-i18next'
 
 const SignUp = () => {
     const navigate = useNavigate()
-    const isDark = useThemeStore((state) => state.isDark)
+    const { t } = useTranslation()
+
+    const formSchema = z.object({
+        name: z.string().min(3),
+        email: z.string().email(),
+        password: z.string().min(8),
+        confirmPassword: z.string().min(8),
+    }).refine((d) => d.password === d.confirmPassword, {
+        message: 'Las contraseñas no coinciden.',
+        path: ['confirmPassword'],
+    })
 
     const form = useForm({
         resolver: zodResolver(formSchema),
@@ -55,11 +56,13 @@ const SignUp = () => {
     return (
         <div className='flex justify-center items-center h-screen w-screen'>
             <Card className='w-100 p-4'>
-                <h1 className='text-2xl font-bold text-center mb-5'>Crear Cuenta</h1>
+                <h1 className='text-2xl font-bold text-center mb-5'>{t('auth.signUp')}</h1>
                 <div>
                     <GoogleLogin />
                     <div className='border my-5 flex justify-center items-center'>
-                        <span className='absolute bg-white dark:bg-black dark:text-white'>O</span>
+                        <span className='absolute bg-white dark:bg-black dark:text-white'>
+                            {t('auth.or')}
+                        </span>
                     </div>
                 </div>
                 <FormProvider {...form}>
@@ -68,58 +71,50 @@ const SignUp = () => {
                         className="w-full max-w-sm space-y-4"
                     >
                         <div className='flex flex-col gap-2'>
-                            <label className="text-sm font-medium">Nombre</label>
-                            <Input
-                                {...form.register("name")}
-                                placeholder="Ingrese su nombre"
-                            />
+                            <label className="text-sm font-medium">{t('auth.name')}</label>
+                            <Input {...form.register('name')} placeholder={t('auth.enterName')} />
                             {form.formState.errors.name && (
                                 <p className="text-sm text-red-500">{form.formState.errors.name.message}</p>
                             )}
                         </div>
                         <div className='flex flex-col gap-2'>
-                            <label className="text-sm font-medium">Email</label>
-                            <Input
-                                {...form.register("email")}
-                                placeholder="Ingrese su correo electrónico"
-                            />
+                            <label className="text-sm font-medium">{t('auth.email')}</label>
+                            <Input {...form.register('email')} placeholder={t('auth.enterEmail')} />
                             {form.formState.errors.email && (
                                 <p className="text-sm text-red-500">{form.formState.errors.email.message}</p>
                             )}
                         </div>
                         <div className='flex flex-col gap-2'>
-                            <label className="text-sm font-medium">Contraseña</label>
+                            <label className="text-sm font-medium">{t('auth.password')}</label>
                             <Input
                                 type="password"
-                                {...form.register("password")}
-                                placeholder="Ingrese su contraseña"
+                                {...form.register('password')}
+                                placeholder={t('auth.enterPassword')}
                             />
                             {form.formState.errors.password && (
                                 <p className="text-sm text-red-500">{form.formState.errors.password.message}</p>
                             )}
                         </div>
                         <div className='flex flex-col gap-2'>
-                            <label className="text-sm font-medium">Confirmar Contraseña</label>
+                            <label className="text-sm font-medium">{t('auth.confirmPassword')}</label>
                             <Input
                                 type="password"
-                                {...form.register("confirmPassword")}
-                                placeholder="Confirme su contraseña"
+                                {...form.register('confirmPassword')}
+                                placeholder={t('auth.enterConfirmPassword')}
                             />
                             {form.formState.errors.confirmPassword && (
                                 <p className="text-sm text-red-500">{form.formState.errors.confirmPassword.message}</p>
                             )}
                         </div>
                         <div className='mt-5'>
-                            <Button
-                                type="submit"
-                                className='w-full'
-                                disabled={registerMutation.isPending}
-                            >
-                                {registerMutation.isPending ? 'Creando cuenta...' : 'Crear Cuenta'}
+                            <Button type="submit" className='w-full' disabled={registerMutation.isPending}>
+                                {registerMutation.isPending ? t('auth.creatingAccount') : t('auth.signUp')}
                             </Button>
                             <div className='mt-3 text-sm flex justify-center items-center gap-2'>
-                                <p>¿Ya tienes una cuenta?</p>
-                                <Link className='text-blue-500 hover:underline' to={RouteSignIn}>Inicia sesión aquí</Link>
+                                <p>{t('auth.hasAccount')}</p>
+                                <Link className='text-blue-500 hover:underline' to={RouteSignIn}>
+                                    {t('auth.loginHere')}
+                                </Link>
                             </div>
                         </div>
                     </form>

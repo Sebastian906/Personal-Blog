@@ -1,7 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 
 export type BlogDocument = HydratedDocument<Blog>;
+
+export interface BlogTranslations {
+    en?: { title?: string; blogContent?: string };
+    [lang: string]: { title?: string; blogContent?: string } | undefined;
+}
 
 @Schema({ timestamps: true, collection: 'blogs' })
 export class Blog {
@@ -22,6 +27,9 @@ export class Blog {
 
     @Prop({ type: String, required: true, trim: true })
     featuredImage: string;
+
+    @Prop({ type: MongooseSchema.Types.Mixed, default: {} })
+    translations: BlogTranslations;
 }
 
 export const BlogSchema = SchemaFactory.createForClass(Blog);

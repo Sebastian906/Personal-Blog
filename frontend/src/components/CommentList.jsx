@@ -5,12 +5,14 @@ import Loading from './Loading'
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import userIcon from '@/assets/images/user.png'
 import moment from 'moment'
+import { useTranslation } from 'react-i18next'
 
 const CommentList = ({ props }) => {
-    const { data, loading } = useFetch(
-        `${getEnv('VITE_BASE_API_URL')}/comment/get/${props.blogId}`,
+    const { data, loading } = useFetch(`${getEnv('VITE_BASE_API_URL')}/comment/get/${props.blogId}`,
         { method: 'GET', credentials: 'include' },
     )
+
+    const { t } = useTranslation()
 
     if (loading) return <Loading />
 
@@ -23,7 +25,7 @@ const CommentList = ({ props }) => {
     return (
         <div>
             <h4 className='text-2xl font-bold mb-5 dark:text-slate-100'>
-                {allComments.length} Comentarios
+                {allComments.length} {t('comments.title')}
             </h4>
             <div className='mt-3 flex flex-col gap-4'>
                 {allComments.length > 0
@@ -40,14 +42,17 @@ const CommentList = ({ props }) => {
                                 <p className='text-xs text-gray-500 dark:text-slate-400'>
                                     {comment.createdAt
                                         ? moment(comment.createdAt).format('DD/MM/YYYY HH:mm')
-                                        : 'Ahora'}
+                                        : t('common.now')}
                                 </p>
                                 <p className='mt-1 dark:text-slate-200'>{comment.comment}</p>
                             </div>
                         </div>
                     ))
-                    : <p className='text-gray-500 dark:text-slate-400 text-sm'>Sé el primero en comentar.</p>
-                }
+                    : (
+                        <p className='text-gray-500 dark:text-slate-400 text-sm'>
+                            {t('comments.first')}
+                        </p>
+                    )}
             </div>
         </div>
     )
