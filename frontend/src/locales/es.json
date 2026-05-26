@@ -178,5 +178,9 @@
     "language": {
         "toggle": "English",
         "current": "ES"
+    },
+    "toc": {
+        "title": "Tabla de contenidos",
+        "nav": "Contenidos del artículo"
     }
 }
