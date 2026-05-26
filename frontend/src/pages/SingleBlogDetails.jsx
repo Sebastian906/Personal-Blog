@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { getEnv } from '@/helpers/getEnv'
 import { useFetch } from '@/hooks/useFetch'
 import { useBlogTitle } from '@/hooks/useBlogTitle'
-import React, { useCallback } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useBlogContent } from '@/hooks/useBlogContent'
 import Loading from '@/components/Loading'
@@ -21,6 +21,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import { getReadingTime } from '@/helpers/readingTime'
 import { showToast } from '@/helpers/showToast'
 import { useTranslation } from 'react-i18next'
+import TableOfContents, { parseHeadings } from '@/components/TableOfContents'
 import 'katex/dist/katex.min.css'
 
 const ShareButtons = ({ url, title }) => {
@@ -139,6 +140,11 @@ const SingleBlogDetails = () => {
     const translatedTitle = useBlogTitle(blogId, originalTitle)
     const translatedContent = useBlogContent(blogId, data?.blog?.blogContent ?? '')
 
+    const { headings, patchedHtml } = useMemo(
+        () => parseHeadings(translatedContent),
+        [translatedContent],
+    )
+
     if (loading) return <Loading />
     if (error || !data?.blog) return <NotFound />
 
@@ -207,14 +213,15 @@ const SingleBlogDetails = () => {
                 </div>
                 <div
                     className='blog-content'
-                    dangerouslySetInnerHTML={{ __html: translatedContent }}
+                    dangerouslySetInnerHTML={{ __html: patchedHtml }}
                 />
                 <div className='border-t dark:border-slate-700 mt-8 pt-5 flex flex-col gap-6'>
                     <ShareButtons url={articleUrl} title={translatedTitle} />
                     <Comment props={{ blogId: data.blog._id }} />
                 </div>
             </div>
-            <div className='border dark:border-slate-700 rounded md:w-[30%] w-full p-5 dark:bg-slate-800'>
+            <div className='border dark:border-slate-700 rounded md:w-[30%] w-full p-5 dark:bg-slate-800 self-start md:sticky md:top-20'>
+                <TableOfContents headings={headings} />
                 <RelatedBlog props={{
                     category: data.blog.category?.slug ?? category,
                     currentBlog: slug,
