@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { getEnv } from '@/helpers/getEnv'
 import { useFetch } from '@/hooks/useFetch'
 import { useBlogTitle } from '@/hooks/useBlogTitle'
+import { useBlogTags } from '@/hooks/useBlogTags'
 import React, { useCallback, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useBlogContent } from '@/hooks/useBlogContent'
@@ -22,6 +23,7 @@ import { getReadingTime } from '@/helpers/readingTime'
 import { showToast } from '@/helpers/showToast'
 import { useTranslation } from 'react-i18next'
 import TableOfContents, { parseHeadings } from '@/components/TableOfContents'
+import TagBadge from '@/components/TagBadge'
 import 'katex/dist/katex.min.css'
 
 const ShareButtons = ({ url, title }) => {
@@ -130,15 +132,19 @@ const SingleBlogDetails = () => {
     const currentUser = useUserStore((state) => state.user)
     const { t } = useTranslation()
 
-    const { data, loading, error } = useFetch(`${getEnv('VITE_BASE_API_URL')}/blogs/get-blog/${slug}`,
+    const { data, loading, error } = useFetch(
+        `${getEnv('VITE_BASE_API_URL')}/blogs/get-blog/${slug}`,
         { method: 'GET', credentials: 'include' },
         [slug, category],
     )
 
     const blogId = data?.blog?._id ?? ''
     const originalTitle = data?.blog?.title ?? ''
+    const originalTags = data?.blog?.tags ?? []
+
     const translatedTitle = useBlogTitle(blogId, originalTitle)
     const translatedContent = useBlogContent(blogId, data?.blog?.blogContent ?? '')
+    const translatedTags = useBlogTags(blogId, originalTags)
 
     const { headings, patchedHtml } = useMemo(
         () => parseHeadings(translatedContent),
@@ -208,6 +214,19 @@ const SingleBlogDetails = () => {
                         <CommentCount props={{ blogId: data.blog._id }} />
                     </div>
                 </div>
+                {translatedTags.length > 0 && (
+                    <div className='flex flex-wrap gap-2 mt-4'>
+                        {translatedTags.map((tag, i) => (
+                            <TagBadge
+                                key={originalTags[i] ?? tag}
+                                tag={tag}
+                                rawTag={originalTags[i] ?? tag}
+                                size='md'
+                                variant='outline'
+                            />
+                        ))}
+                    </div>
+                )}
                 <div className='my-5'>
                     <img src={data.blog.featuredImage} alt={translatedTitle} className='rounded' />
                 </div>

@@ -1,4 +1,4 @@
-import { IsMongoId, IsOptional, IsString, MinLength, Matches } from 'class-validator';
+import { IsArray, IsMongoId, IsOptional, IsString, MinLength, Matches } from 'class-validator';
 
 export class UpdateBlogDto {
     @IsOptional()
@@ -22,4 +22,9 @@ export class UpdateBlogDto {
     @IsString({ message: 'El contenido debe ser texto.' })
     @MinLength(3, { message: 'El contenido debe tener al menos 3 caracteres.' })
     blogContent?: string;
+
+    @IsOptional()
+    @IsArray({ message: 'Los tags deben ser un arreglo.' })
+    @IsString({ each: true, message: 'Cada tag debe ser texto.' })
+    tags?: string[];
 }

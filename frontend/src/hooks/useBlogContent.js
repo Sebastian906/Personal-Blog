@@ -3,6 +3,25 @@ import { useLanguageStore } from '@/store/useLanguageStore'
 import { getEnv } from '@/helpers/getEnv'
 import { decode } from 'entities'
 
+function multiDecode(str) {
+    if (!str) return ''
+    let prev = null
+    let cur = String(str)
+    let attempts = 0
+    // Repetir la decodificación un par de veces para manejar dobles-encodings accidentales
+    while (cur !== prev && attempts < 5) {
+        prev = cur
+        try {
+            cur = decode(prev)
+        } catch (e) {
+            // Si decode falla por alguna razón, devolver lo que tengamos
+            return prev
+        }
+        attempts += 1
+    }
+    return cur
+}
+
 export const useBlogContent = (blogId, originalContent) => {
     const lang = useLanguageStore((state) => state.lang)
 
@@ -26,6 +45,6 @@ export const useBlogContent = (blogId, originalContent) => {
     })
 
     // Devolver siempre el HTML decodificado (para que el componente pueda usarlo directamente)
-    if (lang === 'es' || !data) return decode(originalContent || '')
-    return data
+    if (lang === 'es' || !data) return multiDecode(originalContent || '')
+    return multiDecode(data || '')
 }

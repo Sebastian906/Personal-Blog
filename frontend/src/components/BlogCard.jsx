@@ -11,10 +11,13 @@ import { RouteBlogDetails, RouteAuthorProfile } from '@/helpers/RouteName'
 import { getReadingTime } from '@/helpers/readingTime'
 import { useTranslation } from 'react-i18next'
 import { useBlogTitle } from '@/hooks/useBlogTitle'
+import { useBlogTags } from '@/hooks/useBlogTags'
+import TagBadge from './TagBadge'
 
 const BlogCard = ({ props }) => {
     const { t } = useTranslation()
     const title = useBlogTitle(props._id, props.title)
+    const tags = useBlogTags(props._id, props.tags ?? [])
 
     const formatDate = (date) =>
         new Date(date).toLocaleDateString('es-ES', {
@@ -70,6 +73,23 @@ const BlogCard = ({ props }) => {
                         </span>
                     </div>
                 </Link>
+                {tags.length > 0 && (
+                    <div className='flex flex-wrap gap-1.5 mt-3 pt-3 border-t dark:border-slate-700'>
+                        {tags.slice(0, 4).map((tag, i) => (
+                            <TagBadge
+                                key={props.tags?.[i] ?? tag}
+                                tag={tag}
+                                rawTag={props.tags?.[i] ?? tag}
+                                size='sm'
+                            />
+                        ))}
+                        {tags.length > 4 && (
+                            <span className='text-xs text-slate-400 dark:text-slate-500 self-center'>
+                                +{tags.length - 4}
+                            </span>
+                        )}
+                    </div>
+                )}
             </CardContent>
         </Card>
     )

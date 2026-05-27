@@ -81,6 +81,15 @@
         "mostPopular": "Más populares",
         "searchResults": "Resultados de búsqueda:"
     },
+    "tags": {
+        "label": "Tags",
+        "placeholder": "Agregar tag y presionar Enter...",
+        "hint": "(opcional · Enter o coma para agregar)",
+        "byTag": "Blogs con el tag:",
+        "notFound": "No se encontraron blogs con este tag.",
+        "allTags": "Todos los tags",
+        "noTags": "Sin tags."
+    },
     "category": {
         "addCategory": "Agregar Categoría",
         "editCategory": "Editar Categoría",
@@ -179,8 +188,43 @@
         "toggle": "English",
         "current": "ES"
     },
+    "upload": {
+        "clickOrDrag": "Click o arrastra"
+    },
     "toc": {
         "title": "Tabla de contenidos",
         "nav": "Contenidos del artículo"
+    }
+    ,
+    "editor": {
+        "placeholder": "Escribe el contenido de tu blog aquí...",
+        "paragraph": "Párrafo",
+        "heading1": "Encabezado 1",
+        "heading2": "Encabezado 2",
+        "heading3": "Encabezado 3",
+        "heading4": "Encabezado 4",
+        "heading5": "Encabezado 5",
+        "heading6": "Encabezado 6",
+        "undo": "Deshacer",
+        "redo": "Rehacer",
+        "bold": "Negrita",
+        "italic": "Cursiva",
+        "underline": "Subrayado",
+        "strike": "Tachado",
+        "codeInline": "Código inline",
+        "codeBlock": "Bloque de código",
+        "insertLink": "Insertar enlace",
+        "insertImageUrl": "Insertar imagen por URL",
+        "uploadImage": "Subir imagen",
+        "insertTable": "Insertar tabla",
+        "horizontalRule": "Línea horizontal",
+        "insertMath": "Insertar ecuación (LaTeX)",
+        "clearFormatting": "Limpiar formato",
+        "addColumn": "Añadir columna",
+        "deleteColumn": "Eliminar columna",
+        "addRow": "Añadir fila",
+        "deleteRow": "Eliminar fila",
+        "deleteTable": "Eliminar tabla",
+        "tip": "Tip: para ecuaciones escribe $expresión$ o usa el botón Σ"
     }
 }

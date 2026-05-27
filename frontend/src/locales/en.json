@@ -81,6 +81,15 @@
         "mostPopular": "Most popular",
         "searchResults": "Search results:"
     },
+    "tags": {
+        "label": "Tags",
+        "placeholder": "Add a tag and press Enter...",
+        "hint": "(optional · Enter or comma to add)",
+        "byTag": "Blogs with tag:",
+        "notFound": "No blogs found with this tag.",
+        "allTags": "All tags",
+        "noTags": "No tags."
+    },
     "category": {
         "addCategory": "Add Category",
         "editCategory": "Edit Category",
@@ -179,8 +188,43 @@
         "toggle": "Español",
         "current": "EN"
     },
+    "upload": {
+        "clickOrDrag": "Click or drag"
+    },
     "toc": {
         "title": "Table of contents",
         "nav": "Article contents"
+    }
+    ,
+    "editor": {
+        "placeholder": "Write your blog content here...",
+        "paragraph": "Paragraph",
+        "heading1": "Heading 1",
+        "heading2": "Heading 2",
+        "heading3": "Heading 3",
+        "heading4": "Heading 4",
+        "heading5": "Heading 5",
+        "heading6": "Heading 6",
+        "undo": "Undo",
+        "redo": "Redo",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strike": "Strike",
+        "codeInline": "Inline code",
+        "codeBlock": "Code block",
+        "insertLink": "Insert link",
+        "insertImageUrl": "Insert image by URL",
+        "uploadImage": "Upload image",
+        "insertTable": "Insert table",
+        "horizontalRule": "Horizontal rule",
+        "insertMath": "Insert equation (LaTeX)",
+        "clearFormatting": "Clear formatting",
+        "addColumn": "Add column",
+        "deleteColumn": "Delete column",
+        "addRow": "Add row",
+        "deleteRow": "Delete row",
+        "deleteTable": "Delete table",
+        "tip": "Tip: for equations type $expression$ or use the Σ button"
     }
 }

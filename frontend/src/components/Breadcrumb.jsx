@@ -3,17 +3,12 @@ import { Link } from 'react-router-dom'
 import { MdChevronRight } from 'react-icons/md'
 import { IoHomeOutline } from 'react-icons/io5'
 import { RouteIndex } from '@/helpers/RouteName'
+import { useTranslation } from 'react-i18next'
 
-/**
- * Breadcrumb component
- *
- * @param {Object[]} items  - Array de crumbs: [{ label, href }]
- *                            El último item se muestra como activo (sin enlace).
- * @param {boolean}  withHome - Si true, antepone el crumb "Inicio" automáticamente.
- */
 const Breadcrumb = ({ items = [], withHome = true }) => {
+    const { t } = useTranslation()
     const crumbs = withHome
-        ? [{ label: 'Inicio', href: RouteIndex, icon: true }, ...items]
+        ? [{ label: t('nav.home', 'Home'), href: RouteIndex, icon: true }, ...items]
         : items
 
     return (
