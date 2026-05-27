@@ -16,6 +16,8 @@ import { showToast } from '@/helpers/showToast'
 import { useUserStore } from '@/store/useUserStore'
 import { useNavigate } from 'react-router-dom'
 import { RouteBlog } from '@/helpers/RouteName'
+import TagInput from '@/components/TagInput'
+import { useTranslation } from 'react-i18next'
 
 const formSchema = z.object({
     author: z.string().min(1, 'El autor es requerido.'),
@@ -28,13 +30,15 @@ const formSchema = z.object({
 const AddBlog = () => {
 
     const navigate = useNavigate()
+    const { t } = useTranslation()
 
     const [filePreview, setFilePreview] = useState()
     const [file, setFile] = useState()
+    const [tags, setTags] = useState([])
 
     const currentUser = useUserStore((state) => state.user)
 
-    const { data: categoryData, loading, error } = useFetch(`${getEnv('VITE_BASE_API_URL')}/category/all`, {
+    const { data: categoryData } = useFetch(`${getEnv('VITE_BASE_API_URL')}/category/all`, {
         method: 'GET',
         credentials: 'include'
     })
@@ -62,9 +66,7 @@ const AddBlog = () => {
 
     const blogMutation = useMutation({
         mutationFn: async (values) => {
-            if (!currentUser?._id) {
-                throw new Error('Usuario no autenticado');
-            }
+            if (!currentUser?._id) throw new Error('Usuario no autenticado')
 
             const dataToSend = {
                 author: currentUser._id,
@@ -72,33 +74,35 @@ const AddBlog = () => {
                 title: values.title,
                 slug: values.slug,
                 blogContent: values.blogContent,
-            };
+                tags,
+            }
 
-            const formData = new FormData();
-            formData.append('data', JSON.stringify(dataToSend));
-            if (file) formData.append('file', file);
+            const formData = new FormData()
+            formData.append('data', JSON.stringify(dataToSend))
+            if (file) formData.append('file', file)
 
             const response = await fetch(`${getEnv('VITE_BASE_API_URL')}/blogs/add`, {
                 method: 'POST',
                 credentials: 'include',
                 body: formData,
-            });
+            })
 
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.message);
-            return data;
+            const data = await response.json()
+            if (!response.ok) throw new Error(data.message)
+            return data
         },
         onSuccess: (data) => {
-            form.reset();
-            setFile();
-            setFilePreview();
-            showToast('success', data.message);
+            form.reset()
+            setFile()
+            setFilePreview()
+            setTags([])
+            showToast('success', data.message)
             navigate(RouteBlog)
         },
         onError: (error) => {
-            showToast('error', error.message);
+            showToast('error', error.message)
         },
-    });
+    })
 
     const handleFileSection = (files) => {
         const file = files[0]
@@ -118,28 +122,32 @@ const AddBlog = () => {
                 <CardContent>
                     <FormProvider {...form}>
                         <form
-                            onSubmit={form.handleSubmit((values) => {
-                                return blogMutation.mutate(values);
-                            })}
+                            onSubmit={form.handleSubmit((values) => blogMutation.mutate(values))}
                             className="w-full space-y-4"
                         >
                             <div className='flex flex-col gap-2'>
-                                <label className="text-sm font-medium dark:text-slate-100">Categoría</label>
-                                <Select onValueChange={(value) => form.setValue('category', value, { shouldValidate: true })} defaultValues={form.watch('category')}>
+                                <label className="text-sm font-medium dark:text-slate-100">
+                                    {t('blog.category')}
+                                </label>
+                                <Select
+                                    onValueChange={(value) => form.setValue('category', value, { shouldValidate: true })}
+                                    defaultValues={form.watch('category')}
+                                >
                                     <SelectTrigger className='dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100'>
-                                        <SelectValue placeholder="Seleccionar" />
+                                        <SelectValue placeholder={t('blog.select')} />
                                     </SelectTrigger>
                                     <SelectContent className='dark:bg-slate-800 dark:border-slate-700'>
-                                        {categoryData?.categories?.length > 0 ?
-                                            categoryData.categories.map(category => (
-                                                <SelectItem key={category._id} value={category._id} className='dark:text-slate-100 dark:focus:bg-slate-700'>
+                                        {categoryData?.categories?.length > 0
+                                            ? categoryData.categories.map(category => (
+                                                <SelectItem
+                                                    key={category._id}
+                                                    value={category._id}
+                                                    className='dark:text-slate-100 dark:focus:bg-slate-700'
+                                                >
                                                     {category.name}
                                                 </SelectItem>
                                             ))
-                                            :
-                                            <SelectItem>
-                                                No se encontraron categorías.
-                                            </SelectItem>
+                                            : <SelectItem disabled>{t('blog.noCategories')}</SelectItem>
                                         }
                                     </SelectContent>
                                 </Select>
@@ -148,10 +156,12 @@ const AddBlog = () => {
                                 )}
                             </div>
                             <div className='flex flex-col gap-2'>
-                                <label className="text-sm font-medium dark:text-slate-100">Título</label>
+                                <label className="text-sm font-medium dark:text-slate-100">
+                                    {t('blog.title')}
+                                </label>
                                 <Input
                                     {...form.register("title")}
-                                    placeholder="Ingrese el título"
+                                    placeholder={t('blog.enterTitle')}
                                     className='dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100 dark:placeholder:text-slate-400'
                                 />
                                 {form.formState.errors.title && (
@@ -159,10 +169,12 @@ const AddBlog = () => {
                                 )}
                             </div>
                             <div className='flex flex-col gap-2'>
-                                <label className="text-sm font-medium dark:text-slate-100">Ficha</label>
+                                <label className="text-sm font-medium dark:text-slate-100">
+                                    {t('blog.slug')}
+                                </label>
                                 <Input
                                     {...form.register("slug")}
-                                    placeholder="Ingrese la ficha"
+                                    placeholder={t('blog.enterSlug')}
                                     className='dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100 dark:placeholder:text-slate-400'
                                 />
                                 {form.formState.errors.slug && (
@@ -170,13 +182,27 @@ const AddBlog = () => {
                                 )}
                             </div>
                             <div className='flex flex-col gap-2'>
-                                <span className='mb-2 block dark:text-slate-100'>Imagen</span>
+                                <label className="text-sm font-medium dark:text-slate-100">
+                                    {t('tags.label')}
+                                    <span className='ml-1 text-xs font-normal text-muted-foreground dark:text-slate-400'>
+                                        {t('tags.hint')}
+                                    </span>
+                                </label>
+                                <TagInput value={tags} onChange={setTags} maxTags={10} />
+                            </div>
+                            <div className='flex flex-col gap-2'>
+                                <span className='block dark:text-slate-100 text-sm font-medium'>
+                                    {t('blog.image')}
+                                </span>
                                 <Dropzone onDrop={acceptedFiles => handleFileSection(acceptedFiles)}>
                                     {({ getRootProps, getInputProps }) => (
                                         <div {...getRootProps()}>
                                             <input {...getInputProps()} />
-                                            <div className='flex justify-center items-center w-36 h-36 border-2 border-dashed rounded dark:border-slate-600'>
-                                                <img src={filePreview} />
+                                            <div className='flex justify-center items-center w-36 h-36 border-2 border-dashed rounded dark:border-slate-600 overflow-hidden bg-white dark:bg-slate-700'>
+                                                {filePreview
+                                                    ? <img src={filePreview} className='w-full h-full object-cover' alt='preview' />
+                                                    : <span className='text-xs text-muted-foreground dark:text-slate-400 text-center px-2'>{t('upload.clickOrDrag')}</span>
+                                                }
                                             </div>
                                         </div>
                                     )}
@@ -184,21 +210,17 @@ const AddBlog = () => {
                             </div>
                             <div className='mb-3'>
                                 <div className='flex flex-col gap-2'>
-                                    <label className="text-sm font-medium dark:text-slate-100">Contenido</label>
-                                    <Editor
-                                        props={{ initialData: '', onChange: handleEditorData }}
-                                    />
+                                    <label className="text-sm font-medium dark:text-slate-100">
+                                        {t('blog.content')}
+                                    </label>
+                                    <Editor props={{ initialData: '', onChange: handleEditorData }} />
                                     {form.formState.errors.blogContent && (
                                         <p className="text-sm text-red-500">{form.formState.errors.blogContent.message}</p>
                                     )}
                                 </div>
                             </div>
-                            <Button
-                                type="submit"
-                                className='w-full'
-                                disabled={blogMutation.isPending}
-                            >
-                                {blogMutation.isPending ? 'Guardando...' : 'Guardar'}
+                            <Button type="submit" className='w-full' disabled={blogMutation.isPending}>
+                                {blogMutation.isPending ? t('blog.saving') : t('blog.save')}
                             </Button>
                         </form>
                     </FormProvider>

@@ -26,6 +26,7 @@ import bash from 'highlight.js/lib/languages/bash';
 import sql from 'highlight.js/lib/languages/sql';
 import { Mathematics } from '@tiptap/extension-mathematics';
 import 'katex/dist/katex.min.css';
+import { useTranslation } from 'react-i18next';
 
 import {
     Bold, Italic, Underline as UnderlineIcon, Strikethrough, Code, Code2,
@@ -113,6 +114,7 @@ const ColorPicker = ({ colors, onSelect, icon: Icon, title }) => (
 );
 
 export default function Editor({ props }) {
+    const { t } = useTranslation()
     const editor = useEditor({
         extensions: [
             StarterKit.configure({
@@ -130,7 +132,7 @@ export default function Editor({ props }) {
                 openOnClick: false,
                 HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' },
             }),
-            Placeholder.configure({ placeholder: 'Escribe el contenido de tu blog aquí...' }),
+            Placeholder.configure({ placeholder: t('editor.placeholder') }),
             TextStyle,
             Color,
             Highlight.configure({ multicolor: true }),
@@ -208,16 +210,16 @@ export default function Editor({ props }) {
         for (let level = 1; level <= 6; level++) {
             if (editor.isActive('heading', { level })) return `H${level}`;
         }
-        return 'Párrafo';
+        return t('editor.paragraph') || 'Paragraph';
     })();
 
     return (
         <div className="border border-slate-300 dark:border-slate-600 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
             <div className="flex flex-wrap items-center gap-0.5 px-3 py-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} title="Deshacer">
+                <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} title={t('editor.undo')}>
                     <Undo size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} title="Rehacer">
+                <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} title={t('editor.redo')}>
                     <Redo size={14} />
                 </ToolbarButton>
                 <Divider />
@@ -230,13 +232,13 @@ export default function Editor({ props }) {
                     </button>
                     <div className="absolute top-full left-0 mt-1 hidden group-focus-within:flex group-hover:flex z-50 flex-col bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl overflow-hidden w-36">
                         {[
-                            { label: 'Párrafo', action: () => editor.chain().focus().setParagraph().run() },
-                            { label: 'Encabezado 1', action: () => editor.chain().focus().toggleHeading({ level: 1 }).run() },
-                            { label: 'Encabezado 2', action: () => editor.chain().focus().toggleHeading({ level: 2 }).run() },
-                            { label: 'Encabezado 3', action: () => editor.chain().focus().toggleHeading({ level: 3 }).run() },
-                            { label: 'Encabezado 4', action: () => editor.chain().focus().toggleHeading({ level: 4 }).run() },
-                            { label: 'Encabezado 5', action: () => editor.chain().focus().toggleHeading({ level: 5 }).run() },
-                            { label: 'Encabezado 6', action: () => editor.chain().focus().toggleHeading({ level: 6 }).run() },
+                            { label: t('editor.paragraph'), action: () => editor.chain().focus().setParagraph().run() },
+                            { label: t('editor.heading1'), action: () => editor.chain().focus().toggleHeading({ level: 1 }).run() },
+                            { label: t('editor.heading2'), action: () => editor.chain().focus().toggleHeading({ level: 2 }).run() },
+                            { label: t('editor.heading3'), action: () => editor.chain().focus().toggleHeading({ level: 3 }).run() },
+                            { label: t('editor.heading4'), action: () => editor.chain().focus().toggleHeading({ level: 4 }).run() },
+                            { label: t('editor.heading5'), action: () => editor.chain().focus().toggleHeading({ level: 5 }).run() },
+                            { label: t('editor.heading6'), action: () => editor.chain().focus().toggleHeading({ level: 6 }).run() },
                         ].map(({ label, action }) => (
                             <button
                                 key={label}
@@ -250,19 +252,19 @@ export default function Editor({ props }) {
                     </div>
                 </div>
                 <Divider />
-                <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive('bold')} title="Negrita">
+                <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive('bold')} title={t('editor.bold')}>
                     <Bold size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive('italic')} title="Cursiva">
+                <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive('italic')} title={t('editor.italic')}>
                     <Italic size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive('underline')} title="Subrayado">
+                <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive('underline')} title={t('editor.underline')}>
                     <UnderlineIcon size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive('strike')} title="Tachado">
+                <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive('strike')} title={t('editor.strike')}>
                     <Strikethrough size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} active={editor.isActive('code')} title="Código inline">
+                <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} active={editor.isActive('code')} title={t('editor.codeInline')}>
                     <Code size={14} />
                 </ToolbarButton>
                 <Divider />
@@ -301,48 +303,48 @@ export default function Editor({ props }) {
                 <ToolbarButton onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive('blockquote')} title="Cita">
                     <Quote size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive('codeBlock')} title="Bloque de código">
+                <ToolbarButton onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive('codeBlock')} title={t('editor.codeBlock')}>
                     <Code2 size={14} />
                 </ToolbarButton>
                 <Divider />
-                <ToolbarButton onClick={setLink} active={editor.isActive('link')} title="Insertar enlace">
+                <ToolbarButton onClick={setLink} active={editor.isActive('link')} title={t('editor.insertLink')}>
                     <LinkIcon size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={insertImage} title="Insertar imagen por URL">
+                <ToolbarButton onClick={insertImage} title={t('editor.insertImageUrl')}>
                     <ImageIcon size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={insertImageFromFile} title="Subir imagen desde el ordenador">
+                <ToolbarButton onClick={insertImageFromFile} title={t('editor.uploadImage')}>
                     <span className="text-xs font-bold leading-none">IMG</span>
                 </ToolbarButton>
-                <ToolbarButton onClick={insertTable} title="Insertar tabla">
+                <ToolbarButton onClick={insertTable} title={t('editor.insertTable')}>
                     <TableIcon size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Línea horizontal">
+                <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title={t('editor.horizontalRule')}>
                     <Minus size={14} />
                 </ToolbarButton>
-                <ToolbarButton onClick={insertMath} title="Insertar ecuación (LaTeX)">
+                <ToolbarButton onClick={insertMath} title={t('editor.insertMath')}>
                     <Sigma size={14} />
                 </ToolbarButton>
                 <Divider />
-                <ToolbarButton onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()} title="Limpiar formato">
+                <ToolbarButton onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()} title={t('editor.clearFormatting')}>
                     <RemoveFormatting size={14} />
                 </ToolbarButton>
                 {editor.isActive('table') && (
                     <>
                         <Divider />
-                        <ToolbarButton onClick={() => editor.chain().focus().addColumnAfter().run()} title="Añadir columna">
+                        <ToolbarButton onClick={() => editor.chain().focus().addColumnAfter().run()} title={t('editor.addColumn')}>
                             <Plus size={14} />
                         </ToolbarButton>
-                        <ToolbarButton onClick={() => editor.chain().focus().deleteColumn().run()} title="Eliminar columna">
+                        <ToolbarButton onClick={() => editor.chain().focus().deleteColumn().run()} title={t('editor.deleteColumn')}>
                             <Minus size={14} />
                         </ToolbarButton>
-                        <ToolbarButton onClick={() => editor.chain().focus().addRowAfter().run()} title="Añadir fila">
+                        <ToolbarButton onClick={() => editor.chain().focus().addRowAfter().run()} title={t('editor.addRow')}>
                             <span className="text-xs font-bold">+F</span>
                         </ToolbarButton>
-                        <ToolbarButton onClick={() => editor.chain().focus().deleteRow().run()} title="Eliminar fila">
+                        <ToolbarButton onClick={() => editor.chain().focus().deleteRow().run()} title={t('editor.deleteRow')}>
                             <span className="text-xs font-bold">-F</span>
                         </ToolbarButton>
-                        <ToolbarButton onClick={() => editor.chain().focus().deleteTable().run()} title="Eliminar tabla">
+                        <ToolbarButton onClick={() => editor.chain().focus().deleteTable().run()} title={t('editor.deleteTable')}>
                             <span className="text-xs font-bold text-red-500">×T</span>
                         </ToolbarButton>
                     </>
@@ -379,7 +381,7 @@ export default function Editor({ props }) {
             </div>
             <div className="flex justify-between items-center px-4 py-1.5 bg-slate-50 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
                 <span className="italic">
-                    Tip: para ecuaciones escribe <code className="bg-slate-200 dark:bg-slate-700 px-1 rounded">$expresión$</code> o usa el botón <strong>Σ</strong>
+                    {t('editor.tip')}
                 </span>
                 <span>
                     {editor.getText().trim().split(/\s+/).filter(Boolean).length} palabras

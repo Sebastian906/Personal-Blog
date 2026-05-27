@@ -35,6 +35,13 @@ export const RouteBlogByCategory = (category) => {
         return `/blog/:category`
     }
 }
+export const RouteBlogByTag = (tag) => {
+    if (tag) {
+        return `/tag/${encodeURIComponent(tag)}`
+    } else {
+        return `/tag/:tag`
+    }
+}
 export const RouteSearch = (q) => {
     if (q) {
         return `/search?q=${q}`

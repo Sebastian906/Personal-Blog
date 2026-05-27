@@ -74,6 +74,35 @@ export class BlogsController {
         return { success: true, blog };
     }
 
+    @Get('tags/all')
+    @HttpCode(HttpStatus.OK)
+    async getAllTags() {
+        const tags = await this.blogService.getAllTags();
+        return { success: true, tags };
+    }
+
+    @Get('by-tag/:tag')
+    @HttpCode(HttpStatus.OK)
+    async getBlogsByTag(@Param('tag') tag: string) {
+        const blogs = await this.blogService.findByTag(tag);
+        return { success: true, blogs, tag };
+    }
+
+    @Get('translate-tags/:blogId/:lang')
+    @HttpCode(HttpStatus.OK)
+    async translateBlogTags(
+        @Param('blogId') blogId: string,
+        @Param('lang') lang: string,
+    ) {
+        if (!SUPPORTED_LANGS.includes(lang as SupportedLang)) {
+            throw new BadRequestException(
+                `Idioma no soportado. Idiomas disponibles: ${SUPPORTED_LANGS.join(', ')}`,
+            );
+        }
+        const translatedTags = await this.blogService.translateTags(blogId, lang);
+        return { success: true, translatedTags };
+    }
+
     @Get('translate/:blogId/:lang')
     @HttpCode(HttpStatus.OK)
     async translateBlogTitle(
@@ -85,7 +114,6 @@ export class BlogsController {
                 `Idioma no soportado. Idiomas disponibles: ${SUPPORTED_LANGS.join(', ')}`,
             );
         }
-
         const translatedTitle = await this.blogService.translateTitle(blogId, lang);
         return { success: true, translatedTitle };
     }
@@ -101,7 +129,6 @@ export class BlogsController {
                 `Idioma no soportado. Idiomas disponibles: ${SUPPORTED_LANGS.join(', ')}`,
             );
         }
-
         const translatedContent = await this.blogService.translateContent(blogId, lang);
         return { success: true, translatedContent };
     }

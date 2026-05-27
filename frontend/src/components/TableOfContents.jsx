@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { decode } from 'entities'
 import { LuListTree } from 'react-icons/lu'
 
 export function parseHeadings(html) {
@@ -36,6 +37,43 @@ export function parseHeadings(html) {
     })
 
     const patchedHtml = doc.body.innerHTML
+
+    if (headings.length === 0 && typeof html === 'string' && html.includes('&lt;')) {
+        try {
+            const decoded = decode(html)
+            const reparsed = parser.parseFromString(decoded, 'text/html')
+            const reNodes = reparsed.querySelectorAll('h1, h2, h3, h4, h5, h6')
+            if (reNodes.length > 0) {
+                const slugMap = {}
+                const newHeadings = Array.from(reNodes).map((node) => {
+                    const tag = node.tagName.toLowerCase()
+                    const level = parseInt(tag[1], 10)
+                    const text = node.textContent.trim()
+
+                    let slug = text
+                        .toLowerCase()
+                        .replace(/[^\w\s-]/g, '')
+                        .trim()
+                        .replace(/\s+/g, '-')
+                        .slice(0, 60) || `heading-${level}`
+
+                    if (slugMap[slug] !== undefined) {
+                        slugMap[slug]++
+                        slug = `${slug}-${slugMap[slug]}`
+                    } else {
+                        slugMap[slug] = 0
+                    }
+
+                    node.setAttribute('id', slug)
+
+                    return { id: slug, level, text, tag }
+                })
+                return { headings: newHeadings, patchedHtml: reparsed.body.innerHTML }
+            }
+        } catch (e) {
+            // ignore and return original
+        }
+    }
 
     return { headings, patchedHtml }
 }

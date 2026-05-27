@@ -29,32 +29,20 @@ export class BlogsService {
         const blog = await this.blogModel.findById(blogId).select('title translations');
         if (!blog) throw new NotFoundException('Blog no encontrado.');
 
-        // Revisar caché
         const cached = blog.translations?.[targetLang]?.title;
-        if (cached) {
-            return cached;
-        }
+        if (cached) return cached;
 
-        // Traducir y persistir
         try {
-            const translated = await this.translationService.translate(
-                blog.title,
-                targetLang,
-            );
-
-            // Actualizar el subdocumento de forma atómica sin tocar otros campos
+            const translated = await this.translationService.translate(blog.title, targetLang);
             await this.blogModel.updateOne(
                 { _id: blog._id },
                 { $set: { [`translations.${targetLang}.title`]: translated } },
             );
-
             return translated;
         } catch (error) {
             const err = error as any;
             const details = err?.message ?? JSON.stringify(err?.response?.data ?? err);
-            this.logger.warn(
-                `Translation API failed for blogId ${blogId}: ${details}. Using original.`,
-            );
+            this.logger.warn(`Translation API failed for blogId ${blogId}: ${details}. Using original.`);
             return blog.title;
         }
     }
@@ -64,37 +52,56 @@ export class BlogsService {
         if (!blog) throw new NotFoundException('Blog no encontrado.');
 
         const cached = blog.translations?.[targetLang]?.blogContent;
-        if (cached) {
-            return decode(cached);
-        }
+        if (cached) return decode(cached);
 
         try {
-            // Stored blogContent is encoded; decode before sending to translator
             const decodedHtml = decode(blog.blogContent || '');
-
-            const translated = await this.translationService.translate(
-                decodedHtml,
-                targetLang,
-                'es',
-                'html',
-            );
-
-            // Persist encoded translated HTML to keep storage consistent
+            const translated = await this.translationService.translate(decodedHtml, targetLang, 'es', 'html');
             const encodedTranslation = encode(translated);
-            const updateRes = await this.blogModel.updateOne(
+            await this.blogModel.updateOne(
                 { _id: blog._id },
                 { $set: { [`translations.${targetLang}.blogContent`]: encodedTranslation } },
             );
-
             return translated;
         } catch (error) {
             const err = error as any;
             const details = err?.message ?? JSON.stringify(err?.response?.data ?? err);
-            this.logger.warn(
-                `Translation API failed for blogId ${blogId}: ${details}. Using original.`,
-            );
-            // Return decoded original as fallback
+            this.logger.warn(`Translation API failed for blogId ${blogId}: ${details}. Using original.`);
             return decode(blog.blogContent || '');
+        }
+    }
+
+    async translateTags(blogId: string, targetLang: string): Promise<string[]> {
+        const blog = await this.blogModel.findById(blogId).select('tags translations');
+        if (!blog) throw new NotFoundException('Blog no encontrado.');
+
+        if (!blog.tags || blog.tags.length === 0) return [];
+
+        const cached = blog.translations?.[targetLang]?.tags;
+        if (cached && cached.length === blog.tags.length) return cached;
+
+        try {
+            // Traducir todos los tags en una sola petición (separados por salto de línea)
+            const joined = blog.tags.join('\n');
+            const translatedJoined = await this.translationService.translate(joined, targetLang, 'es');
+            const translatedTags = translatedJoined
+                .split('\n')
+                .map((t) => t.trim())
+                .filter(Boolean);
+
+            // Asegurar longitud correcta (fallback si la API devuelve diferente cantidad)
+            const finalTags = blog.tags.map((original, i) => translatedTags[i] ?? original);
+
+            await this.blogModel.updateOne(
+                { _id: blog._id },
+                { $set: { [`translations.${targetLang}.tags`]: finalTags } },
+            );
+            return finalTags;
+        } catch (error) {
+            const err = error as any;
+            const details = err?.message ?? JSON.stringify(err?.response?.data ?? err);
+            this.logger.warn(`Tags translation failed for blogId ${blogId}: ${details}. Using originals.`);
+            return blog.tags;
         }
     }
 
@@ -119,10 +126,15 @@ export class BlogsService {
                 featuredImage = uploaded.secure_url;
             }
 
+            const tags = Array.isArray(dto.tags)
+                ? dto.tags.map((t) => t.trim().toLowerCase()).filter(Boolean)
+                : [];
+
             const blog = new this.blogModel({
                 ...dto,
                 blogContent: encode(dto.blogContent),
                 featuredImage,
+                tags,
             });
 
             return await blog.save();
@@ -193,11 +205,7 @@ export class BlogsService {
         }
     }
 
-    async updateById(
-        blogId: string,
-        dto: UpdateBlogDto,
-        file?: Express.Multer.File,
-    ): Promise<BlogDocument> {
+    async updateById(blogId: string, dto: UpdateBlogDto, file?: Express.Multer.File): Promise<BlogDocument> {
         try {
             const blog = await this.blogModel.findById(blogId);
             if (!blog) throw new NotFoundException('Datos no encontrados.');
@@ -206,10 +214,24 @@ export class BlogsService {
             if (dto.title !== undefined) {
                 blog.title = dto.title;
                 // Invalidar caché de traducciones cuando el título cambia
-                blog.translations = {};
+                const current = blog.translations ?? {};
+                Object.keys(current).forEach((lang) => {
+                    if (current[lang]) delete current[lang]!.title;
+                });
+                blog.translations = current;
             }
             if (dto.slug !== undefined) blog.slug = dto.slug;
             if (dto.blogContent !== undefined) blog.blogContent = encode(dto.blogContent);
+            if (dto.tags !== undefined) {
+                const newTags = dto.tags.map((t) => t.trim().toLowerCase()).filter(Boolean);
+                blog.tags = newTags;
+                // Invalidar caché de tags traducidos
+                const current = blog.translations ?? {};
+                Object.keys(current).forEach((lang) => {
+                    if (current[lang]) delete current[lang]!.tags;
+                });
+                blog.translations = current;
+            }
 
             if (file) {
                 const uploaded = await new Promise<{ secure_url: string }>((resolve, reject) => {
@@ -285,9 +307,7 @@ export class BlogsService {
         }
     }
 
-    async findByCategory(
-        categorySlug: string,
-    ): Promise<{ blogs: BlogDocument[]; categoryData: CategoryDocument }> {
+    async findByCategory(categorySlug: string): Promise<{ blogs: BlogDocument[]; categoryData: CategoryDocument }> {
         try {
             const categoryData = await this.categoryModel.findOne({ slug: categorySlug }).lean();
             if (!categoryData) throw new NotFoundException('Datos de la categoría no encontrados.');
@@ -304,6 +324,37 @@ export class BlogsService {
             return { blogs, categoryData };
         } catch (error) {
             if (error instanceof NotFoundException) throw error;
+            const message = error instanceof Error ? error.message : 'Error interno del servidor';
+            throw new InternalServerErrorException(message);
+        }
+    }
+
+    async findByTag(tag: string): Promise<BlogDocument[]> {
+        try {
+            const normalizedTag = tag.trim().toLowerCase();
+            return await this.blogModel
+                .find({ tags: normalizedTag })
+                .populate('author', 'name avatar role')
+                .populate('category', 'name slug')
+                .sort({ createdAt: -1 })
+                .lean()
+                .exec();
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Error interno del servidor';
+            throw new InternalServerErrorException(message);
+        }
+    }
+
+    async getAllTags(): Promise<{ tag: string; count: number }[]> {
+        try {
+            const result = await this.blogModel.aggregate([
+                { $unwind: '$tags' },
+                { $group: { _id: '$tags', count: { $sum: 1 } } },
+                { $sort: { count: -1, _id: 1 } },
+                { $project: { _id: 0, tag: '$_id', count: 1 } },
+            ]);
+            return result;
+        } catch (error) {
             const message = error instanceof Error ? error.message : 'Error interno del servidor';
             throw new InternalServerErrorException(message);
         }
