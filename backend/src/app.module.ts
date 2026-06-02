@@ -9,6 +9,7 @@ import { CategoryModule } from './categories/category.module';
 import { BlogsModule } from './blogs/blogs.module';
 import { CommentModule } from './comment/comment.module';
 import { BlogLikeModule } from './blog-like/blog-like.module';
+import { CommentReplyModule } from './comment-reply/comment-reply.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { BlogLikeModule } from './blog-like/blog-like.module';
     BlogsModule,
     CommentModule,
     BlogLikeModule,
+    CommentReplyModule
   ],
   controllers: [AppController],
   providers: [AppService],

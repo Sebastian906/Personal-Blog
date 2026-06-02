@@ -144,7 +144,18 @@
         "date": "Fecha",
         "comment": "Comentario",
         "actions": "Acciones",
-        "notFound": "No se encontraron datos."
+        "notFound": "No se encontraron datos.",
+        "reply": "Responder",
+        "replies": "respuestas",
+        "oneReply": "respuesta",
+        "hideReplies": "Ocultar respuestas",
+        "showReplies": "Ver respuestas",
+        "replyPlaceholder": "Escribe tu respuesta...",
+        "replyPublish": "Responder",
+        "replyPublishing": "Publicando...",
+        "cancelReply": "Cancelar",
+        "noReplies": "Sin respuestas aún.",
+        "loginToReply": "Inicia sesión para responder"
     },
     "users": {
         "list": "Lista de Usuarios.",
@@ -194,8 +205,7 @@
     "toc": {
         "title": "Tabla de contenidos",
         "nav": "Contenidos del artículo"
-    }
-    ,
+    },
     "editor": {
         "placeholder": "Escribe el contenido de tu blog aquí...",
         "paragraph": "Párrafo",
