@@ -144,7 +144,18 @@
         "date": "Date",
         "comment": "Comment",
         "actions": "Actions",
-        "notFound": "No data found."
+        "notFound": "No data found.",
+        "reply": "Reply",
+        "replies": "replies",
+        "oneReply": "reply",
+        "hideReplies": "Hide replies",
+        "showReplies": "View replies",
+        "replyPlaceholder": "Write your reply...",
+        "replyPublish": "Reply",
+        "replyPublishing": "Publishing...",
+        "cancelReply": "Cancel",
+        "noReplies": "No replies yet.",
+        "loginToReply": "Sign in to reply"
     },
     "users": {
         "list": "User List.",
@@ -194,8 +205,7 @@
     "toc": {
         "title": "Table of contents",
         "nav": "Article contents"
-    }
-    ,
+    },
     "editor": {
         "placeholder": "Write your blog content here...",
         "paragraph": "Paragraph",

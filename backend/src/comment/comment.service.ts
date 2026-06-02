@@ -5,11 +5,13 @@ import { Comment, CommentDocument } from './schemas/comment.schema';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { JwtPayload } from 'src/common/decorators/current-user.decorator';
 import { Types } from 'mongoose';
+import { CommentReplyService } from '../comment-reply/comment-reply.service';
 
 @Injectable()
 export class CommentService {
     constructor(
         @InjectModel(Comment.name) private commentModel: Model<CommentDocument>,
+        private readonly commentReplyService: CommentReplyService,
     ) { }
 
     async create(dto: CreateCommentDto): Promise<CommentDocument> {
@@ -45,6 +47,7 @@ export class CommentService {
         try {
             const comment = await this.commentModel.findByIdAndDelete(commentId);
             if (!comment) throw new NotFoundException('Comentario no encontrado.');
+            await this.commentReplyService.deleteByCommentId(commentId);
         } catch (error) {
             if (error instanceof NotFoundException) throw error;
             const message = error instanceof Error ? error.message : 'Error interno del servidor';
@@ -63,7 +66,6 @@ export class CommentService {
 
     async findAll(user: JwtPayload): Promise<CommentDocument[]> {
         try {
-            // Show all comments for admin users, only user's comments for regular users
             const filter = user.role === 'admin'
                 ? {}
                 : { author: new Types.ObjectId(user._id) };
