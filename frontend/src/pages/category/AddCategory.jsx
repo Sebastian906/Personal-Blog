@@ -21,6 +21,7 @@ const ICON_OPTIONS = [
     { name: 'BsServer', label: 'Bases de Datos Relacionales' },
     { name: 'GiStack', label: 'Bases de Datos No Relacionales' },
     { name: 'PiTreeView', label: 'Administración de BD' },
+    { name: 'LuPercent', label: 'Probabilidad' },
     { name: 'PiSigmaBold', label: 'Series, Sucesiones y Aplicaciones' },
     { name: 'FaLaptopCode', label: 'Desarrollo Frontend' },
     { name: 'FaServer', label: 'Desarrollo Backend' },
